@@ -22,8 +22,6 @@ class Feed extends Component
     public $image;
     public int $perPage = 5;
 
-    public array $commentContent = [];
-
     public function getListeners(): array
     {
         return [
@@ -96,17 +94,6 @@ class Feed extends Component
             Log::error('Erro ao criar post no Livewire: ' . $e->getMessage());
             $this->dispatch('toast', message: 'Erro ao criar post.', type: 'error');
         }
-    }
-
-    public function submitComment(int $postId, SocialService $socialService): void
-    {
-        if (empty($this->commentContent[$postId] ?? '')) return;
-
-        $socialService->addComment($postId, $this->commentContent[$postId]);
-        
-        // Reset specific comment input
-        unset($this->commentContent[$postId]);
-        $this->dispatch('toast', message: 'Incentivo enviado!', type: 'success');
     }
 
     public function render(SocialService $socialService): View

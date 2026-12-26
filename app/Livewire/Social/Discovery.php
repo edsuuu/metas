@@ -23,8 +23,11 @@ class Discovery extends Component
 
     public function sendRequest(int $userId, SocialService $socialService): void
     {
-        $socialService->sendRequest($userId);
-        $this->dispatch('toast', message: 'Convite enviado!', type: 'success');
+        if ($socialService->sendRequest($userId)) {
+            $this->dispatch('toast', message: 'Convite enviado!', type: 'success');
+        } else {
+            $this->dispatch('toast', message: 'Erro ao enviar convite.', type: 'error');
+        }
     }
 
     public function acceptRequest(int $friendshipId, SocialService $socialService): void

@@ -24,9 +24,6 @@ class Profile extends Component
     public ?User $profileUser = null;
     public $avatar;
 
-    // Post interaction states
-    public array $commentContent = [];
-
     public function mount(?string $identifier = null): void
     {
         $this->identifier = $identifier ?: (Auth::user()->nickname ?: Auth::id());
@@ -83,17 +80,6 @@ class Profile extends Component
         ];
     }
 
-    public function submitComment(int $postId, SocialService $socialService): void
-    {
-        if (empty($this->commentContent[$postId] ?? '')) return;
-
-        $content = $this->commentContent[$postId];
-        $socialService->addComment($postId, $content);
-
-        unset($this->commentContent[$postId]);
-        $this->dispatch('toast', message: 'Comentário adicionado!', type: 'success');
-    }
-
     public function toggleFollow(SocialService $socialService): void
     {
         if ($this->profileUser->id === Auth::id()) return;
@@ -121,6 +107,8 @@ class Profile extends Component
 
     public function updatedAvatar(FileService $fileService): void
     {
+        abort_if($this->profileUser->id !== Auth::id(), 403);
+
         $this->validate([
             'avatar' => 'image|max:2048', // 2MB
         ]);
@@ -193,6 +181,7 @@ class Profile extends Component
 
         return view('livewire.social.profile', [
             'isOwnProfile' => $isOwnProfile,
+            'canInteract' => $socialService->canInteractWithPostsOf($this->profileUser->id),
             'posts' => $posts,
             'fullscreenPost' => $posts->firstWhere('id', $this->fullscreenPostId),
             'streak' => $streak,

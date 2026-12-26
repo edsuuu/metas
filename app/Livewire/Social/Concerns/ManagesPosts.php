@@ -14,6 +14,8 @@ use Livewire\Attributes\Locked;
  */
 trait ManagesPosts
 {
+    public array $commentContent = [];
+
     #[Locked]
     public ?int $reportingPostId = null;
 
@@ -40,13 +42,38 @@ trait ManagesPosts
 
     public function toggleLike(int $postId, SocialService $socialService): void
     {
-        $socialService->toggleLike($postId);
+        if (! $socialService->toggleLike($postId)) {
+            $this->dispatch('toast', message: 'Erro ao curtir post.', type: 'error');
+        }
+    }
+
+    public function submitComment(int $postId, SocialService $socialService): void
+    {
+        $field = "commentContent.{$postId}";
+
+        $this->validate(
+            [$field => ['required', 'string', 'max:500']],
+            ["{$field}.required" => 'Escreva um comentário.'],
+            [$field => 'comentário'],
+        );
+
+        if (! $socialService->addComment($postId, $this->commentContent[$postId])) {
+            $this->dispatch('toast', message: 'Erro ao enviar comentário.', type: 'error');
+
+            return;
+        }
+
+        unset($this->commentContent[$postId]);
+        $this->dispatch('toast', message: 'Incentivo enviado!', type: 'success');
     }
 
     public function hidePost(int $postId, SocialService $socialService): void
     {
-        $socialService->hidePost($postId);
-        $this->dispatch('toast', message: 'Post ocultado!', type: 'success');
+        if ($socialService->hidePost($postId)) {
+            $this->dispatch('toast', message: 'Post ocultado!', type: 'success');
+        } else {
+            $this->dispatch('toast', message: 'Erro ao ocultar post.', type: 'error');
+        }
     }
 
     public function openImage(int $postId): void

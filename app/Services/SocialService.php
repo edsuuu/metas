@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\SocialPostUpdated;
 use App\Models\User;
 use App\Models\Friendship;
 use App\Models\SocialPost;
@@ -21,6 +22,10 @@ class SocialService
      */
     public function sendRequest(int $friendId): ?Friendship
     {
+        if ($friendId === Auth::id() || !User::query()->whereKey($friendId)->exists()) {
+            return null;
+        }
+
         try {
             // Verifica se já existe amizade ou pedido em qualquer direção
             $existing = Friendship::query()
@@ -169,31 +174,34 @@ class SocialService
     }
 
     /**
-     * Busca usuários por nickname ou email.
+     * Busca usuários por nome, nickname ou e-mail inteiro.
      */
     public function searchUsers(string $query): Collection
     {
-        return User::query()
+        // O sqlite não tem escape padrão no like; "!" vale nele e no MySQL.
+        $pattern = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $query) . '%';
+
+        $users = User::query()
             ->where('id', '!=', Auth::id())
-            ->where(function ($q) use ($query) {
-                $q->where('name', 'like', "%{$query}%")
-                  ->orWhere('nickname', 'like', "%{$query}%")
-                  ->orWhere('email', 'like', "%{$query}%");
+            ->where(function ($q) use ($query, $pattern) {
+                $q->whereRaw("name like ? escape '!'", [$pattern])
+                  ->orWhereRaw("nickname like ? escape '!'", [$pattern])
+                  ->orWhere('email', $query);
+            })
+            ->limit(20)
+            ->get();
+
+        $followedIds = Friendship::query()
+            ->where(function ($q) use ($users) {
+                $q->where('user_id', Auth::id())->whereIn('friend_id', $users->modelKeys());
+            })
+            ->orWhere(function ($q) use ($users) {
+                $q->where('friend_id', Auth::id())->whereIn('user_id', $users->modelKeys())->where('status', 'accepted');
             })
             ->get()
-            ->each(function($user) {
-                $user->is_following = Friendship::where(function($q) use ($user) {
-                        $q->where('user_id', Auth::id())->where('friend_id', $user->id);
-                    })
-                    ->orWhere(function($q) use ($user) {
-                        $q->where('user_id', $user->id)->where('friend_id', Auth::id());
-                    })
-                    ->where('status', 'accepted')
-                    ->orWhere(function($q) use ($user) {
-                        $q->where('user_id', Auth::id())->where('friend_id', $user->id)->where('status', 'pending');
-                    })
-                    ->exists();
-            });
+            ->flatMap(fn (Friendship $friendship) => [$friendship->user_id, $friendship->friend_id]);
+
+        return $users->each(fn (User $user) => $user->is_following = $followedIds->contains($user->id));
     }
 
     /**
@@ -255,18 +263,6 @@ class SocialService
             }
         }
         
-        $friendIds = Friendship::query()
-            ->where(function($q) use ($userId) {
-                $q->where('user_id', $userId)
-                  ->orWhere('friend_id', $userId);
-            })
-            ->where('status', 'accepted')
-            ->get()
-            ->flatMap(fn($f) => [$f->user_id, $f->friend_id])
-            ->unique()
-            ->toArray();
-
-        $userIds = array_unique(array_merge($friendIds, [$userId]));
         $hiddenPostIds = SocialPostHide::where('user_id', $userId)->pluck('post_id')->toArray();
 
         $paginator = SocialPost::query()
@@ -275,7 +271,7 @@ class SocialService
             ->withExists(['likes as is_liked' => function($q) use ($userId) {
                 $q->where('user_id', $userId);
             }])
-            ->whereIn('user_id', $userIds)
+            ->whereIn('user_id', $this->visibleAuthorIds())
             ->whereNotIn('id', $hiddenPostIds)
             ->latest()
             ->paginate($perPage);
@@ -290,10 +286,22 @@ class SocialService
     }
 
     /**
+     * Só o autor e os amigos aceitos curtem, comentam, ocultam e denunciam.
+     */
+    public function canInteractWithPostsOf(int $authorId): bool
+    {
+        return in_array($authorId, $this->visibleAuthorIds(), true);
+    }
+
+    /**
      * Curte ou descurte um post.
      */
     public function toggleLike(int $postId): bool
     {
+        if (!$this->isPostVisible($postId)) {
+            return false;
+        }
+
         try {
             $userId = Auth::id();
             $like = SocialPostLike::where('user_id', $userId)
@@ -310,7 +318,7 @@ class SocialService
             }
 
             // Broadcast real-time update
-            event(new \App\Events\SocialPostUpdated(SocialPost::find($postId)));
+            event(new SocialPostUpdated($postId));
 
             return true;
         } catch (\Exception $e) {
@@ -324,6 +332,10 @@ class SocialService
      */
     public function addComment(int $postId, string $content): ?SocialPostComment
     {
+        if (!$this->isPostVisible($postId)) {
+            return null;
+        }
+
         try {
             $comment = SocialPostComment::create([
                 'user_id' => Auth::id(),
@@ -332,7 +344,7 @@ class SocialService
             ]);
 
             // Broadcast real-time update
-            event(new \App\Events\SocialPostUpdated(SocialPost::find($postId)));
+            event(new SocialPostUpdated($postId));
 
             return $comment;
         } catch (\Exception $e) {
@@ -370,24 +382,8 @@ class SocialService
      */
     public function getFriendRanking(): Collection
     {
-        $userId = Auth::id();
-        $friendIds = Friendship::query()
-            ->where(function($q) use ($userId) {
-                $q->where('user_id', $userId)
-                  ->orWhere('friend_id', $userId);
-            })
-            ->where('status', 'accepted')
-            ->get()
-            ->flatMap(function($f) {
-                return [$f->user_id, $f->friend_id];
-            })
-            ->unique()
-            ->toArray();
-
-        $userIds = array_merge($friendIds, [$userId]);
-
         return User::query()
-            ->whereIn('id', $userIds)
+            ->whereIn('id', $this->visibleAuthorIds())
             ->withSum('experiences', 'amount')
             ->orderByDesc('experiences_sum_amount')
             ->limit(10)
@@ -399,6 +395,10 @@ class SocialService
      */
     public function hidePost(int $postId): ?SocialPostHide
     {
+        if (!$this->isPostVisible($postId)) {
+            return null;
+        }
+
         try {
             return SocialPostHide::updateOrCreate([
                 'user_id' => Auth::id(),
@@ -415,6 +415,10 @@ class SocialService
      */
     public function reportPost(int $postId, string $reason, ?string $details = null): ?SocialPostReport
     {
+        if (!$this->isPostVisible($postId)) {
+            return null;
+        }
+
         try {
             return SocialPostReport::create([
                 'user_id' => Auth::id(),
@@ -567,5 +571,30 @@ class SocialService
         } catch (\Exception $e) {
             Log::error('Erro ao verificar/conceder bônus social: ' . $e->getMessage());
         }
+    }
+
+    private function isPostVisible(int $postId): bool
+    {
+        return SocialPost::query()->whereKey($postId)->whereIn('user_id', $this->visibleAuthorIds())->exists();
+    }
+
+    /**
+     * O próprio usuário e os amigos aceitos.
+     *
+     * @return array<int, int>
+     */
+    private function visibleAuthorIds(): array
+    {
+        $userId = (int) Auth::id();
+
+        return Friendship::query()
+            ->where(fn ($query) => $query->where('user_id', $userId)->orWhere('friend_id', $userId))
+            ->where('status', 'accepted')
+            ->get()
+            ->flatMap(fn (Friendship $friendship) => [(int) $friendship->user_id, (int) $friendship->friend_id])
+            ->push($userId)
+            ->unique()
+            ->values()
+            ->all();
     }
 }

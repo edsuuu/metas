@@ -123,7 +123,7 @@
                                 </div>
                             </div>
 
-                            @if (!($post->user_id == Auth::id() && ($post->type === 'goal_completed' || $post->type === 'streak_maintained')))
+                            @if (($canInteract || $isAdmin) && !($post->user_id == Auth::id() && ($post->type === 'goal_completed' || $post->type === 'streak_maintained')))
                                 <x-dropdown align="right" width="48">
                                     <x-slot name="trigger">
                                         <button
@@ -145,14 +145,16 @@
                                                 </button>
                                             @endif
                                         @else
-                                            <button wire:click="hidePost({{ $post->id }})"
-                                                class="block w-full px-4 py-2 text-start text-sm font-bold text-gray-700 hover:bg-gray-100">
-                                                Ocultar da Timeline
-                                            </button>
-                                            <button wire:click="startReport({{ $post->id }})"
-                                                class="block w-full px-4 py-2 text-start text-sm font-bold text-orange-600 hover:bg-gray-100">
-                                                Denunciar Postagem
-                                            </button>
+                                            @if ($canInteract)
+                                                <button wire:click="hidePost({{ $post->id }})"
+                                                    class="block w-full px-4 py-2 text-start text-sm font-bold text-gray-700 hover:bg-gray-100">
+                                                    Ocultar da Timeline
+                                                </button>
+                                                <button wire:click="startReport({{ $post->id }})"
+                                                    class="block w-full px-4 py-2 text-start text-sm font-bold text-orange-600 hover:bg-gray-100">
+                                                    Denunciar Postagem
+                                                </button>
+                                            @endif
                                             @if ($isAdmin)
                                                 <button wire:click="confirmDelete({{ $post->id }})"
                                                     class="block w-full px-4 py-2 text-start text-sm font-bold text-red-600 border-t border-gray-100">
@@ -188,7 +190,7 @@
 
                         <div class="p-4 border-t border-gray-50">
                             <div class="flex items-center gap-4">
-                                <button wire:click="toggleLike({{ $post->id }})"
+                                <button wire:click="toggleLike({{ $post->id }})" @disabled(!$canInteract)
                                     class="flex items-center gap-1.5 transition-all hover:scale-110 {{ $post->is_liked ? 'text-secondary font-bold' : 'text-gray-500 font-bold' }}">
                                     <span class="material-symbols-outlined {{ $post->is_liked ? 'fill-1' : '' }}"
                                         style="font-size: 12px !important;">favorite</span>
@@ -233,27 +235,35 @@
                                     </div>
                                 @endif
 
-                                <div class="flex gap-3 items-center">
-                                    <div class="size-8 rounded-lg overflow-hidden shrink-0">
-                                        <img src="{{ Auth::user()->avatar_url ?: 'https://ui-avatars.com/api/?name=' . urlencode(Auth::user()->name) }}"
-                                            alt="" class="w-full h-full object-cover" />
-                                    </div>
-                                    <div class="flex-1 flex gap-2 items-center">
-                                        <div class="flex-1">
-                                            <x-text-input wire:model.live="commentContent.{{ $post->id }}"
-                                                wire:keydown.enter="submitComment({{ $post->id }})"
-                                                placeholder="Incentive com um comentário..."
-                                                class="h-10! text-xs! rounded-xl! shadow-sm" />
+                                @if ($canInteract)
+                                    <div class="flex gap-3 items-center">
+                                        <div class="size-8 rounded-lg overflow-hidden shrink-0">
+                                            <img src="{{ Auth::user()->avatar_url ?: 'https://ui-avatars.com/api/?name=' . urlencode(Auth::user()->name) }}"
+                                                alt="" class="w-full h-full object-cover" />
                                         </div>
-                                        <button wire:click="submitComment({{ $post->id }})"
-                                            @disabled(empty($commentContent[$post->id] ?? ''))
-                                            class="bg-primary size-10 rounded-xl flex items-center justify-center text-gray-900 transition-all hover:scale-105 active:scale-95 disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed"
-                                            wire:loading.attr="disabled"
-                                            wire:target="submitComment({{ $post->id }})">
-                                            <span class="material-symbols-outlined text-sm">send</span>
-                                        </button>
+                                        <div class="flex-1 flex gap-2 items-center">
+                                            <div class="flex-1">
+                                                <x-text-input wire:model.live="commentContent.{{ $post->id }}"
+                                                    wire:keydown.enter="submitComment({{ $post->id }})"
+                                                    maxlength="500" aria-label="Comentário"
+                                                    placeholder="Incentive com um comentário..."
+                                                    class="h-10! text-xs! rounded-xl! shadow-sm" />
+                                            </div>
+                                            <button wire:click="submitComment({{ $post->id }})"
+                                                @disabled(empty($commentContent[$post->id] ?? ''))
+                                                class="bg-primary size-10 rounded-xl flex items-center justify-center text-gray-900 transition-all hover:scale-105 active:scale-95 disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed"
+                                                wire:loading.attr="disabled"
+                                                wire:target="submitComment({{ $post->id }})">
+                                                <span class="material-symbols-outlined text-sm">send</span>
+                                            </button>
+                                        </div>
                                     </div>
-                                </div>
+                                    @error("commentContent.{$post->id}")
+                                        <p role="alert" class="text-red-700 text-sm">{{ $message }}</p>
+                                    @enderror
+                                @else
+                                    <p class="text-sm text-gray-600">Só amigos podem curtir e comentar.</p>
+                                @endif
                             </div>
                         </div>
                     </article>

@@ -253,6 +253,7 @@
                                         <div class="flex-1">
                                             <x-text-input wire:model.live="commentContent.{{ $post->id }}"
                                                 wire:keydown.enter="submitComment({{ $post->id }})"
+                                                maxlength="500" aria-label="Comentário"
                                                 placeholder="Mande um incentivo..."
                                                 class="h-10! text-xs! rounded-xl! shadow-sm" />
                                         </div>
@@ -265,6 +266,9 @@
                                         </button>
                                     </div>
                                 </div>
+                                @error("commentContent.{$post->id}")
+                                    <p role="alert" class="text-red-700 text-sm">{{ $message }}</p>
+                                @enderror
                             </div>
                         </div>
                     </article>

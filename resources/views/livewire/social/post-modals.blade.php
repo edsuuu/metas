@@ -97,6 +97,7 @@
                     <p class="mb-6 text-sm font-medium leading-relaxed text-gray-800 whitespace-pre-wrap">{{ $fullscreenPost->content }}</p>
 
                     <button type="button" wire:click="toggleLike({{ $fullscreenPost->id }})"
+                        @disabled(! ($canInteract ?? true))
                         aria-pressed="{{ $fullscreenPost->is_liked ? 'true' : 'false' }}"
                         @class([
                             'w-full min-h-11 mb-4 flex items-center justify-center gap-2 rounded-xl text-sm font-bold transition-colors',
@@ -126,15 +127,22 @@
                     </ul>
                 </div>
 
-                <form wire:submit="submitComment({{ $fullscreenPost->id }})"
-                    class="p-4 bg-gray-50 border-t border-gray-100 flex gap-2">
-                    <x-text-input wire:model="commentContent.{{ $fullscreenPost->id }}" aria-label="Escreva um incentivo"
-                        placeholder="Dê um incentivo..." class="h-11!" />
-                    <button type="submit" aria-label="Enviar incentivo" wire:loading.attr="disabled"
-                        class="size-11 shrink-0 flex items-center justify-center rounded-xl bg-primary text-gray-900 disabled:opacity-50">
-                        <span class="material-symbols-outlined" aria-hidden="true">send</span>
-                    </button>
-                </form>
+                @if ($canInteract ?? true)
+                    <form wire:submit="submitComment({{ $fullscreenPost->id }})"
+                        class="p-4 bg-gray-50 border-t border-gray-100 flex gap-2">
+                        <x-text-input wire:model="commentContent.{{ $fullscreenPost->id }}" aria-label="Escreva um incentivo" maxlength="500"
+                            placeholder="Dê um incentivo..." class="h-11!" />
+                        <button type="submit" aria-label="Enviar incentivo" wire:loading.attr="disabled"
+                            class="size-11 shrink-0 flex items-center justify-center rounded-xl bg-primary text-gray-900 disabled:opacity-50">
+                            <span class="material-symbols-outlined" aria-hidden="true">send</span>
+                        </button>
+                    </form>
+                    @error("commentContent.{$fullscreenPost->id}")
+                        <p role="alert" class="px-4 pb-4 bg-gray-50 text-red-700 text-sm">{{ $message }}</p>
+                    @enderror
+                @else
+                    <p class="p-4 border-t border-gray-100 text-sm text-gray-600">Só amigos podem curtir e comentar.</p>
+                @endif
             </div>
         </div>
     @endif
