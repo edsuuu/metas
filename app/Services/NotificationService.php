@@ -107,15 +107,15 @@ class NotificationService
         $now = Carbon::now(config('app.timezone'));
         
         // Busca usuários que:
-        // 1. Têm metas com ofensiva habilitada
+        // 1. Têm metas ativas com ofensiva habilitada
         // 2. Não fizeram check-in hoje
         // 3. Têm notificações de email habilitadas (ou padrão)
         return User::query()
             ->whereHas('goals', function ($query) {
-                $query->where('is_streak_enabled', true);
+                $query->where('status', 'active')->where('is_streak_enabled', true);
             })
             ->with(['notificationPreference', 'goals' => function ($query) {
-                $query->where('is_streak_enabled', true)->with('streaks');
+                $query->where('status', 'active')->where('is_streak_enabled', true)->with('streaks');
             }])
             ->get()
             ->filter(function (User $user) use ($period) {
