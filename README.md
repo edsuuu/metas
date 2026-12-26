@@ -2,6 +2,8 @@
 
 Aplicativo web de metas pessoais. A pessoa divide uma meta em tarefas pequenas, confirma uma ofensiva por dia, ganha XP e sobe de nível junto com os amigos.
 
+Página do projeto, com fotos das telas e a conta da ofensiva: <https://edsuuu.github.io/metas/>. O aplicativo em si não está no ar; roda na sua máquina.
+
 O que existe hoje:
 
 - **Metas**: quatro categorias, tarefas marcáveis, prazo ou ofensiva diária, porcentagem de progresso.
@@ -82,6 +84,10 @@ gh run download <id> --dir fotos-telas
 ```
 
 Os testes estão em `tests/telas/telas.spec.js` e usam os dados do `ScreenSeeder`.
+
+### Página do projeto
+
+`page/` é HTML, CSS e JavaScript sem build. O workflow `pagina.yml` a prova nos três navegadores (`tests/pagina/pagina.spec.js`) e o `pages.yml` a publica no GitHub Pages quando `page/` muda na `main` ou pelo botão *Run workflow*. As fotos de `page/media` saem de `tests/pagina-fotos/fotos.spec.js`, que roda no fim do `telas.yml`; depois são recortadas e convertidas para WebP sem perda.
 
 ## Deploy
 

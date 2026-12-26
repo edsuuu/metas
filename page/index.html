@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Everest: metas em tarefas pequenas, uma ofensiva por dia</title>
+<meta name="description" content="Aplicativo web de metas e hábitos em Laravel e Livewire: tarefas marcáveis, ofensiva diária, XP, níveis e ranking entre amigos.">
+<meta name="theme-color" content="#0f1a15">
+<meta property="og:title" content="Everest: metas em tarefas pequenas, uma ofensiva por dia">
+<meta property="og:description" content="Aplicativo web de metas e hábitos em Laravel e Livewire, com código público.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preload" href="fonts/darker-grotesque-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="page.css">
+<script src="page.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<div class="opening">
+    <header class="top wrap">
+        <a class="brand" href="#conteudo"><img src="favicon.svg" alt="" width="28" height="28">Everest</a>
+        <nav aria-label="Seções">
+            <a href="#tarefa">Uma tarefa</a>
+            <a href="#ofensiva">A conta da ofensiva</a>
+            <a href="#amigos">Com amigos</a>
+            <a href="#prova">Como é conferido</a>
+            <a href="#rodar">Rodar</a>
+            <a href="https://github.com/edsuuu/metas">GitHub</a>
+        </nav>
+    </header>
+
+    <main id="conteudo" tabindex="-1">
+        <section class="hero wrap" aria-labelledby="titulo">
+            <p class="kicker">Aplicativo web de metas e hábitos · Laravel e Livewire</p>
+            <h1 id="titulo"><span class="mask l1 n1"><span>Metas em</span></span> <br class="narrow"><span class="mask l1 n2"><span>tarefas</span></span> <br><span class="mask l2 n3"><span>pequenas,</span></span> <br class="narrow"><span class="mask l2 n4"><span>uma</span></span> <br class="wide"><span class="mask l3 n4"><span>ofensiva</span></span> <br class="narrow"><span class="mask l3 n5"><span>por dia</span></span></h1>
+            <div class="pitch">
+                <p>Você divide a meta em tarefas, confirma o hábito uma vez por dia, ganha XP e sobe de nível junto com os amigos.</p>
+                <p class="actions">
+                    <a class="button button-mark" href="https://github.com/edsuuu/metas">Ver o código no GitHub</a>
+                    <a class="button" href="#rodar">Rodar na sua máquina</a>
+                </p>
+            </div>
+            <figure class="hero-shot">
+                <picture>
+                    <source media="(max-width: 767px)" srcset="media/painel-390.webp" width="780" height="1688">
+                    <img src="media/painel-1280.webp" width="2560" height="1760" alt="Painel do Everest: Ana no nível 1, com 130 de 200 XP, metas ativas e o ranking entre amigos." fetchpriority="high">
+                </picture>
+                <figcaption>Painel com os dados fictícios do projeto: Ana Exemplo, nível 1, 130 de 200 XP.</figcaption>
+            </figure>
+            <p class="notice">Não há endereço público no ar. O aplicativo roda na sua máquina, com dados de exemplo.</p>
+        </section>
+
+        <section id="tarefa" class="task wrap" aria-labelledby="tarefa-titulo">
+            <div class="task-text">
+                <h2 id="tarefa-titulo">Marcar uma tarefa muda a porcentagem</h2>
+                <p>A meta “Correr 5 km sem parar” tem quatro tarefas. Com duas feitas, está em 50%. <span class="js-only">Marque a terceira.</span></p>
+                <template id="task-control">
+                    <div class="try">
+                        <label><input type="checkbox" id="task-check"> Correr 1 km</label>
+                        <p class="percent" aria-hidden="true"><span class="number" id="task-percent"></span>%</p>
+                        <p class="sr-only" role="status" id="task-status"></p>
+                    </div>
+                </template>
+                <p class="aside">Meta com prazo concluída vale 500 XP.</p>
+            </div>
+            <div class="swap">
+                <figure class="before">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="media/meta-antes-390.webp" width="780" height="1558">
+                        <img src="media/meta-antes-1280.webp" width="2560" height="1760" loading="lazy" alt="Tela da meta “Correr 5 km sem parar” em 50%, com duas de quatro tarefas marcadas.">
+                    </picture>
+                    <figcaption>Antes: 2 de 4 tarefas, 50%.</figcaption>
+                </figure>
+                <figure class="after">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="media/meta-depois-390.webp" width="780" height="1558">
+                        <img src="media/meta-depois-1280.webp" width="2560" height="1760" loading="lazy" alt="A mesma tela em 75%, com três de quatro tarefas marcadas e o aviso “Tarefa atualizada!”.">
+                    </picture>
+                    <figcaption>Depois: 3 de 4 tarefas, 75%, com o aviso “Tarefa atualizada!”.</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section id="ofensiva" aria-labelledby="ofensiva-titulo">
+            <div class="band" id="streak-band">
+                <div class="wrap">
+                    <div class="band-head">
+                        <h2 id="ofensiva-titulo">Um dia confirmado vale 12&nbsp;XP, mais 1%&nbsp;por dia seguido</h2>
+                        <p>Hábito não tem tarefa para marcar: tem um botão por dia. <span class="js-only">Faça a conta com a regra do aplicativo.</span></p>
+                    </div>
+                    <template id="streak-control">
+                        <div class="counter" aria-hidden="true">
+                            <div class="score">
+                                <p class="score-day"><span class="score-label">Dia</span><span class="number" id="streak-day"></span></p>
+                                <p class="score-xp"><span class="score-label">XP</span><span class="number" id="streak-xp"></span></p>
+                                <p class="score-level"><span class="score-label">Nível</span><span class="number" id="streak-level"></span></p>
+                            </div>
+                        </div>
+                        <div class="controls">
+                            <button type="button" class="button button-streak" id="confirm-day">Confirmar o dia</button>
+                            <button type="button" class="button" id="skip-day">Pular um dia</button>
+                            <button type="button" class="link-button" id="restart">Recomeçar do zero</button>
+                            <p class="result" aria-live="polite" id="streak-result"></p>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <div class="wrap streak-proof">
+                <div>
+                    <table>
+                        <caption>A mesma conta, dia a dia</caption>
+                        <thead><tr><th scope="col">Dias seguidos</th><th scope="col">XP do dia</th><th scope="col">XP somado</th></tr></thead>
+                        <tbody id="streak-table">
+                            <tr><th scope="row">1</th><td>12</td><td>12</td></tr>
+                            <tr><th scope="row">7</th><td>13</td><td>87</td></tr>
+                            <tr><th scope="row">16</th><td>14</td><td>208 <small>nível 2</small></td></tr>
+                            <tr><th scope="row">30</th><td>16</td><td>415</td></tr>
+                            <tr><th scope="row">60</th><td>19</td><td>939</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="aside">O nível 2 chega aos 200 XP; os seguintes, aos 460, 725, 995 e 1270. A conta acima vale para uma meta; cada meta com ofensiva tem a própria contagem.</p>
+                </div>
+                <figure class="streak-shots">
+                    <img src="media/ofensiva-antes.webp" width="780" height="540" loading="lazy" alt="Cartão da ofensiva com 3 dias e o botão “Confirmar hoje”.">
+                    <img src="media/ofensiva-depois.webp" width="780" height="540" loading="lazy" alt="O mesmo cartão com 4 dias, “Confirmada hoje” e o aviso “Ofensiva atualizada! +12 XP”.">
+                    <figcaption>No aplicativo: 3 dias antes de confirmar, 4 dias depois. Com o agendador ligado, quem tem ofensiva e ainda não confirmou recebe lembrete por e-mail às 9h e às 21h; a notificação do navegador é opcional.</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section id="amigos" class="friends wrap" aria-labelledby="amigos-titulo">
+            <h2 id="amigos-titulo">O XP entra num ranking entre amigos</h2>
+            <p class="friends-text">Você envia e aceita pedidos de amizade, publica com foto, curte, comenta e denuncia. Cada ofensiva confirmada vira uma postagem no feed.</p>
+            <figure class="friends-post reveal">
+                <picture>
+                    <source media="(max-width: 767px)" srcset="media/post-ofensiva-390.webp" width="716" height="548">
+                    <img src="media/post-ofensiva-1280.webp" width="1152" height="500" loading="lazy" alt="Postagem de Ana Exemplo: “Acabou de bater sua ofensiva de 4 dias na meta: Ler todos os dias!”.">
+                </picture>
+                <figcaption>Postagem criada pelo aplicativo ao confirmar a ofensiva.</figcaption>
+            </figure>
+            <figure class="friends-ranking reveal">
+                <img src="media/ranking.webp" width="811" height="496" loading="lazy" alt="Ranking entre amigos: Você com 130 XP e Bruno Teste com 0 XP.">
+                <figcaption>Ranking do painel.</figcaption>
+            </figure>
+        </section>
+
+        <section id="estados" class="states wrap" aria-labelledby="estados-titulo">
+            <h2 id="estados-titulo">Suporte, equipe, sucesso, erro e vazio</h2>
+            <figure class="state-ticket reveal">
+                <picture>
+                    <source media="(max-width: 767px)" srcset="media/suporte-chamado-390.webp" width="780" height="1246">
+                    <img src="media/suporte-chamado-1280.webp" width="2560" height="1760" loading="lazy" alt="Chamado “Dúvida Técnica” em andamento, com a pergunta, a resposta do suporte e o campo para responder.">
+                </picture>
+                <figcaption>Chamado com protocolo e conversa com a equipe. Quem não tem conta entra com um código enviado por e-mail.</figcaption>
+            </figure>
+            <figure class="state-success reveal">
+                <img src="media/suporte-enviado.webp" width="780" height="1240" loading="lazy" alt="Confirmação “Mensagem enviada!” com o número do protocolo em destaque.">
+                <figcaption>Sucesso: o protocolo aparece na confirmação.</figcaption>
+            </figure>
+            <figure class="state-error reveal">
+                <img src="media/login-erro.webp" width="780" height="1196" loading="lazy" alt="Login com o campo de e-mail em vermelho e a mensagem “Essas credenciais não foram encontradas em nossos registros.”.">
+                <figcaption>Erro: login recusado, com a mensagem junto do campo.</figcaption>
+            </figure>
+            <figure class="state-empty reveal">
+                <img src="media/meta-vazia.webp" width="780" height="1020" loading="lazy" alt="Meta “Ler todos os dias” com o texto “Esta meta não tem tarefas” e o link para adicionar.">
+                <figcaption>Vazio: meta sem tarefas, com o caminho para adicionar.</figcaption>
+            </figure>
+            <figure class="state-staff reveal">
+                <picture>
+                    <source media="(max-width: 767px)" srcset="media/admin-painel-390.webp" width="780" height="1142">
+                    <img src="media/admin-painel-1280.webp" width="2560" height="1760" loading="lazy" alt="Resumo da equipe com contagem de usuários e chamados e os últimos eventos de segurança.">
+                </picture>
+                <figcaption>Área da equipe: usuários, chamados, denúncias e eventos de segurança.</figcaption>
+            </figure>
+        </section>
+
+        <section id="prova" class="proof" aria-labelledby="prova-titulo">
+            <div class="wrap">
+                <h2 id="prova-titulo">40&nbsp;telas, 6&nbsp;larguras, 3&nbsp;navegadores</h2>
+                <figure>
+                    <ul class="widths">
+                        <li style="--w: 320"><img src="media/largura-320.webp" width="160" height="370" loading="lazy" alt=""><span>320</span></li>
+                        <li style="--w: 375"><img src="media/largura-375.webp" width="188" height="370" loading="lazy" alt=""><span>375</span></li>
+                        <li style="--w: 768"><img src="media/largura-768.webp" width="384" height="450" loading="lazy" alt=""><span>768</span></li>
+                        <li style="--w: 1024"><img src="media/largura-1024.webp" width="512" height="450" loading="lazy" alt=""><span>1024</span></li>
+                        <li style="--w: 1440"><img src="media/largura-1440.webp" width="720" height="450" loading="lazy" alt=""><span>1440</span></li>
+                        <li style="--w: 1920"><img src="media/largura-1920.webp" width="960" height="450" loading="lazy" alt=""><span>1920 px</span></li>
+                    </ul>
+                    <figcaption>O painel nas seis larguras, na mesma escala, fotografado pelo workflow no Chromium.</figcaption>
+                </figure>
+                <div class="proof-text">
+                    <p>Um workflow do GitHub Actions abre cada tela em Chromium, Firefox e WebKit, de 320 a 1920 px. Ele falha com rolagem lateral, erro no console, texto menor que 12&nbsp;px, alvo de toque menor que 44&nbsp;px ou falha de acessibilidade, que o axe procura no Chromium. As fotos desta página saíram dele.</p>
+                    <p>Na <a href="https://github.com/edsuuu/metas/actions/runs/51971426050">execução de 26/12/2026</a>: 82 testes de PHP no MySQL 8.4 e 60 testes de tela em cada navegador, todos aprovados.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="wrap ending">
+            <section id="limites" aria-labelledby="limites-titulo">
+                <h2 id="limites-titulo">O que não foi testado</h2>
+                <ul class="limits">
+                    <li>Envio real de e-mail</li>
+                    <li>Atualização ao vivo (Reverb)</li>
+                    <li>Notificação do navegador</li>
+                    <li>Login real com Google</li>
+                </ul>
+                <p>Não há servidor público: o aplicativo só roda localmente. Pendências e decisões no repositório: <a href="https://github.com/edsuuu/metas/blob/main/docs/plano.md">plano</a> e <a href="https://github.com/edsuuu/metas/blob/main/docs/decisoes.md">decisões</a>.</p>
+            </section>
+
+            <section id="rodar" aria-labelledby="rodar-titulo">
+                <h2 id="rodar-titulo">Rodar na sua máquina</h2>
+                <p>PHP 8.4, Composer 2, Node 22 e SQLite.</p>
+                <div class="commands">
+                    <pre tabindex="0" role="region" aria-label="Comandos de instalação"><code id="commands">git clone https://github.com/edsuuu/metas.git
+cd metas
+touch database/database.sqlite
+composer run setup
+php artisan migrate:fresh --seed --seeder=ScreenSeeder
+composer run dev</code></pre>
+                    <template id="copy-control">
+                        <button type="button" class="button" id="copy">Copiar</button>
+                        <span class="copy-status" role="status" id="copy-status"></span>
+                    </template>
+                </div>
+                <p>O <code>migrate:fresh</code> apaga o banco local e cria as contas fictícias das fotos; a senha está no próprio <code>ScreenSeeder</code>. Depois do último comando, abra <code>http://localhost:8000</code>.</p>
+            </section>
+        </div>
+    </main>
+</div>
+
+<footer class="wrap">
+    <p>Código público em <a href="https://github.com/edsuuu/metas">github.com/edsuuu/metas</a>.</p>
+    <p>Fontes <a href="fonts/darker-grotesque-OFL.txt">Darker Grotesque</a> e <a href="fonts/manrope-OFL.txt">Manrope</a>, licença OFL.</p>
+    <p>“Continuar com Google” é uma opção de login; o projeto não tem vínculo com o Google.</p>
+</footer>
+</body>
+</html>

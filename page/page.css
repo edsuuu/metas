@@ -1,0 +1,1104 @@
+@font-face {
+    font-family: 'Darker Grotesque';
+    src: url('fonts/darker-grotesque-900.woff2') format('woff2');
+    font-weight: 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Manrope';
+    src: url('fonts/manrope.woff2') format('woff2');
+    font-weight: 200 800;
+    font-display: swap;
+}
+
+:root {
+    color-scheme: dark;
+    --ground: #0f1a15;
+    --raise: #17251e;
+    --ink: #f4f6f3;
+    --ink-soft: #a9b8b0;
+    --line: #2c3d34;
+    --mark: #13ec92;
+    --on-mark: #0f1a15;
+    --streak: #ff8a4c;
+    --on-streak: #0f1a15;
+
+    --display: 'Darker Grotesque', 'Arial Narrow', sans-serif;
+    --radius: 12px;
+    --gutter: clamp(1rem, 3.4vw, 3rem);
+    --section: clamp(5rem, 11vw, 10rem);
+    --rise: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    background: var(--ground);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    color: var(--ink);
+    font: 400 1.0625rem/1.55 'Manrope', system-ui, sans-serif;
+}
+
+h1,
+h2,
+p,
+ul,
+figure,
+pre {
+    margin: 0;
+    padding: 0;
+}
+
+/* A fonte tem altura de x baixa: a entrelinha menor que 1 é o normal dela, não aperto. */
+h1,
+h2 {
+    font: 900 1em/0.76 var(--display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+h2 {
+    font-size: clamp(3.25rem, 8.2vw, 7.5rem);
+    padding-bottom: 0.34em;
+}
+
+p {
+    max-width: 62ch;
+}
+
+img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+a {
+    color: inherit;
+    text-decoration-color: var(--ink-soft);
+    text-underline-offset: 0.2em;
+}
+
+a:hover {
+    text-decoration-color: var(--mark);
+}
+
+ul {
+    list-style: none;
+}
+
+code,
+pre {
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 0.9375rem;
+}
+
+p code {
+    white-space: nowrap;
+}
+
+:focus-visible {
+    outline: 2px solid var(--focus, var(--mark));
+    outline-offset: 3px;
+}
+
+main:focus-visible {
+    outline: none;
+}
+
+section[id] {
+    scroll-margin-top: 1.5rem;
+}
+
+.wrap {
+    max-width: 100rem;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.skip {
+    position: absolute;
+    z-index: 2;
+    top: 0.5rem;
+    left: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: var(--ground);
+    transform: translateY(-200%);
+}
+
+.skip:focus {
+    transform: none;
+}
+
+html:not(.js) .js-only {
+    display: none;
+}
+
+figure img {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+figcaption,
+.notice,
+.aside {
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+}
+
+figcaption {
+    max-width: 62ch;
+    margin-top: 0.75rem;
+}
+
+.button {
+    --edge: var(--ink-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.5rem 1.375rem;
+    border: 1px solid var(--edge);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--ink);
+    font: 700 1rem/1.2 'Manrope', system-ui, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover {
+    --edge: var(--ink);
+}
+
+.button:active {
+    transform: translateY(1px);
+}
+
+.button-mark {
+    --edge: var(--mark);
+    background: var(--mark);
+    color: var(--on-mark);
+}
+
+.button-streak {
+    --edge: var(--streak);
+    background: var(--streak);
+    color: var(--on-streak);
+}
+
+.button-mark:hover,
+.button-streak:hover {
+    background: var(--ink);
+}
+
+/* Primeira dobra */
+
+.opening {
+    position: relative;
+    isolation: isolate;
+}
+
+.opening::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: min(62rem, 110vh);
+    opacity: 0.75;
+    background: var(--line);
+    mask: url('media/contours.svg') center top / cover no-repeat;
+}
+
+.top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.75rem;
+    padding-top: 0.25rem;
+}
+
+.top nav {
+    display: contents;
+}
+
+.top a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.top nav a {
+    justify-content: center;
+    min-width: 2.75rem;
+}
+
+.top nav a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--mark);
+}
+
+.top .brand {
+    gap: 0.375rem;
+    font-size: 1.0625rem;
+    font-weight: 800;
+}
+
+.brand img {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.hero {
+    display: grid;
+    padding-top: 0.25rem;
+}
+
+.kicker {
+    color: var(--ink-soft);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+h1 {
+    padding: 0.06em 0 0.26em;
+    font-size: clamp(3.4rem, 17.4vw, 9rem);
+    text-wrap: wrap;
+}
+
+h1 .wide {
+    display: none;
+}
+
+/* A máscara desce além da linha para não cortar o p e o q; a margem devolve o espaço. */
+.mask {
+    display: inline-block;
+    overflow: hidden;
+    margin: -0.1em -0.04em -0.26em;
+    padding: 0.1em 0.04em 0.26em;
+    vertical-align: top;
+}
+
+.mask > span {
+    display: block;
+}
+
+.pitch {
+    display: grid;
+    gap: 1rem;
+}
+
+.actions {
+    display: grid;
+    gap: 0.625rem;
+}
+
+.hero-shot {
+    margin-top: 1rem;
+}
+
+.notice {
+    max-width: none;
+    margin-top: 0.25rem;
+}
+
+/* Uma tarefa */
+
+.task {
+    display: grid;
+    gap: 2rem;
+    padding-top: var(--section);
+}
+
+.task .aside {
+    margin-top: 1.5rem;
+}
+
+.try {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    margin-top: 1.5rem;
+    border-block: 1px solid var(--line);
+    padding-block: 0.75rem;
+}
+
+.try label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 3rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.try input {
+    display: grid;
+    place-content: center;
+    width: 2rem;
+    height: 2rem;
+    margin: 0;
+    border: 2px solid var(--ink-soft);
+    border-radius: 8px;
+    appearance: none;
+    cursor: pointer;
+}
+
+.try label:hover input {
+    border-color: var(--mark);
+}
+
+.try input:checked {
+    border-color: var(--mark);
+    background: var(--mark);
+}
+
+.try input:checked::before {
+    content: '';
+    width: 1.125rem;
+    height: 1.125rem;
+    background: var(--on-mark);
+    clip-path: polygon(14% 44%, 0 65%, 40% 100%, 100% 20%, 84% 6%, 38% 68%);
+}
+
+/* No alto contraste o sistema apaga o preenchimento; volta a caixa nativa. */
+@media (forced-colors: active) {
+    .try input {
+        appearance: auto;
+    }
+}
+
+.percent {
+    display: flex;
+    color: var(--mark);
+    font: 900 clamp(5rem, 9vw, 6.5rem)/1 var(--display);
+    /* O algarismo fica na metade de baixo da linha; a margem centraliza na caixa. */
+    margin-top: -0.2em;
+}
+
+.js .swap {
+    display: grid;
+}
+
+.js .swap > figure {
+    grid-area: 1 / 1;
+}
+
+.swap > figure + figure {
+    margin-top: 2rem;
+}
+
+.js .swap > figure + figure {
+    margin-top: 0;
+}
+
+.js .after {
+    visibility: hidden;
+}
+
+.js .after img {
+    clip-path: inset(0 100% 0 0);
+}
+
+.js .task:has(#task-check:checked) .after {
+    visibility: visible;
+}
+
+.js .task:has(#task-check:checked) .after img {
+    clip-path: inset(0);
+}
+
+.js .task:has(#task-check:checked) .before figcaption {
+    visibility: hidden;
+}
+
+/* A conta da ofensiva */
+
+.band {
+    --band-day: var(--streak);
+    --band-xp: var(--mark);
+    margin-top: var(--section);
+    padding-block: clamp(3.5rem, 7vw, 6rem);
+    background: var(--raise);
+}
+
+.band-head {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.counter {
+    container-type: inline-size;
+    margin-top: 2rem;
+}
+
+.score {
+    --size: min(11rem, (100cqw - 5rem) / (0.58 * max(3, var(--longest))));
+    display: grid;
+    font-size: var(--size);
+}
+
+.score > p {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    max-width: none;
+    border-top: 1px solid var(--line);
+}
+
+.score-label {
+    font: 700 1.0625rem/1 'Manrope', system-ui, sans-serif;
+    padding-bottom: 0.875rem;
+}
+
+.number {
+    display: inline-flex;
+    font: 900 1em/1 var(--display);
+}
+
+.score .number {
+    height: 0.8em;
+    align-items: flex-end;
+}
+
+.score-day .number {
+    color: var(--band-day);
+}
+
+.score-xp .number {
+    color: var(--band-xp);
+}
+
+/* Sem algarismo tabular na fonte: cada um ocupa a largura do mais largo. */
+.digit {
+    position: relative;
+    display: block;
+    width: 0.58em;
+    height: 1em;
+    overflow: hidden;
+    text-align: center;
+}
+
+.digit[data-digit='1'] {
+    width: 0.47em;
+}
+
+.digit > span {
+    display: block;
+}
+
+.digit > span::before {
+    content: attr(data-before);
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+}
+
+.digit > .roll-down::before {
+    top: 100%;
+    bottom: auto;
+}
+
+.controls {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.link-button {
+    min-height: 2.75rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: none;
+    color: inherit;
+    font: 600 1rem/1.2 'Manrope', system-ui, sans-serif;
+    text-decoration: underline;
+    text-decoration-color: var(--ink-soft);
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+}
+
+.result {
+    min-height: 3.2em;
+    font-weight: 700;
+}
+
+.streak-proof {
+    display: grid;
+    gap: 3rem;
+    padding-top: clamp(2.5rem, 5vw, 5rem);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+caption {
+    padding-bottom: 0.75rem;
+    font-weight: 700;
+    text-align: left;
+}
+
+thead th {
+    padding-block: 0.625rem;
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: left;
+    vertical-align: bottom;
+}
+
+tbody th,
+tbody td {
+    border-top: 1px solid var(--line);
+    font: 900 clamp(2.75rem, 5.2vw, 4.75rem)/1 var(--display);
+    text-align: left;
+    padding-bottom: 0.3em;
+}
+
+tbody th {
+    color: var(--streak);
+}
+
+tbody td:last-child {
+    color: var(--mark);
+}
+
+tbody small {
+    color: var(--ink-soft);
+    font: 600 0.875rem/1 'Manrope', system-ui, sans-serif;
+    white-space: nowrap;
+}
+
+.streak-proof .aside {
+    margin-top: 1rem;
+}
+
+.streak-shots {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+}
+
+.streak-shots figcaption {
+    margin-top: 0;
+}
+
+/* Com amigos */
+
+.friends {
+    display: grid;
+    gap: 1.5rem;
+    padding-top: var(--section);
+}
+
+/* A foto já traz a borda do cartão. */
+.friends-post img {
+    border: 0;
+}
+
+/* O resto do aplicativo */
+
+.states {
+    display: grid;
+    gap: 2.5rem;
+    padding-top: var(--section);
+}
+
+.states h2 {
+    padding-bottom: 0;
+}
+
+/* Como é conferido */
+
+.proof {
+    margin-top: var(--section);
+}
+
+.proof figure {
+    container-type: inline-size;
+}
+
+/* 3360 é a soma da linha mais larga no celular (1440 + 1920); no computador, 5847 é a soma das seis. */
+.widths {
+    --unit: calc((100cqw - 0.5rem) / 3361);
+    margin-top: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 1.25rem 0.5rem;
+}
+
+.widths li {
+    width: calc(var(--w) * var(--unit));
+}
+
+.widths img {
+    border-radius: 4px;
+}
+
+.widths span {
+    display: block;
+    margin-top: 0.375rem;
+    color: var(--ink-soft);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.proof-text {
+    display: grid;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+/* Limites e instalação */
+
+.ending {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--section);
+    padding-top: var(--section);
+}
+
+.ending h2 {
+    font-size: clamp(2.75rem, 5.4vw, 5rem);
+}
+
+.limits {
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.limits li {
+    border-top: 1px solid var(--line);
+    padding-block: 0.75rem;
+    font-weight: 700;
+}
+
+.commands {
+    margin-block: 1.25rem;
+    border-radius: var(--radius);
+    background: var(--raise);
+    padding: 1.25rem;
+}
+
+.commands pre {
+    overflow-x: auto;
+    padding-bottom: 0.75rem;
+    line-height: 1.9;
+}
+
+.commands .button {
+    margin-top: 0.75rem;
+}
+
+.copy-status {
+    display: inline-block;
+    margin: 0.75rem 0 0 0.75rem;
+    color: var(--mark);
+    font-weight: 700;
+}
+
+footer {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: var(--section);
+    padding-block: 2rem 3rem;
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+}
+
+footer a {
+    display: inline-block;
+    padding-block: 0.25rem;
+}
+
+@media (min-width: 48rem) {
+    .top {
+        column-gap: 1rem;
+        padding-top: 0.75rem;
+    }
+
+    .top .brand {
+        margin-right: auto;
+        font-size: 1.25rem;
+    }
+
+    .brand img {
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+
+    h1 {
+        font-size: clamp(6rem, 13.6vw, 10rem);
+    }
+
+    h1 .narrow {
+        display: none;
+    }
+
+    h1 .wide {
+        display: inline;
+    }
+
+    .pitch {
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 2.5rem;
+    }
+
+    .hero-shot {
+        margin-top: 2rem;
+    }
+
+    .score {
+        --size: min(26rem, 100cqw / (0.58 * max(6, var(--digits)) + 0.7));
+        grid-template-columns: auto auto auto;
+        justify-content: space-between;
+    }
+
+    .score > p {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+        border: 0;
+    }
+
+    .score-label {
+        padding-bottom: 0;
+        font-size: 1.25rem;
+    }
+
+    .counter {
+        margin-top: 2.5rem;
+    }
+
+    .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .controls .button {
+        min-height: 3.5rem;
+        padding-inline: 2rem;
+        font-size: 1.125rem;
+    }
+
+    .result {
+        width: 100%;
+        min-height: 0;
+        font-size: 1.125rem;
+    }
+
+    .streak-proof {
+        grid-template-columns: 8fr 5fr;
+        gap: clamp(2rem, 6vw, 6rem);
+    }
+
+    .friends,
+    .states {
+        grid-template-columns: repeat(12, 1fr);
+        column-gap: 1.5rem;
+        align-items: start;
+    }
+
+    .friends > h2 {
+        grid-column: 1 / -1;
+    }
+
+    .friends-text {
+        grid-column: 1 / 8;
+    }
+
+    .friends-ranking {
+        grid-column: 9 / -1;
+        grid-row: 2 / 4;
+        align-self: end;
+    }
+
+    .friends-post {
+        grid-column: 1 / 9;
+        margin-top: 1.5rem;
+    }
+
+    .friends-post img {
+        border-radius: 1.3vw;
+    }
+
+    .states > h2 {
+        grid-column: 1 / -1;
+        padding-bottom: 0.1em;
+    }
+
+    .state-ticket {
+        grid-column: 1 / 9;
+    }
+
+    .state-success {
+        grid-column: 9 / -1;
+    }
+
+    .state-error {
+        grid-column: 1 / 4;
+    }
+
+    .state-empty {
+        grid-column: 4 / 7;
+    }
+
+    .state-staff {
+        grid-column: 7 / -1;
+    }
+
+    .widths {
+        --unit: calc((100cqw - 3.75rem) / 5848);
+        flex-wrap: nowrap;
+        gap: 0.75rem;
+    }
+
+    .widths img {
+        border-radius: 6px;
+    }
+
+    .widths span {
+        font-size: 0.875rem;
+    }
+
+    .proof-text {
+        grid-template-columns: 1fr 1fr;
+        gap: 2.5rem;
+        margin-top: 3rem;
+    }
+}
+
+@media (min-width: 80rem) {
+    .top {
+        column-gap: 1.75rem;
+    }
+
+    .hero {
+        grid-template-columns: 1fr 18rem;
+        column-gap: 2rem;
+        padding-top: 0.75rem;
+    }
+
+    .kicker,
+    .hero-shot,
+    .notice {
+        grid-column: 1 / -1;
+    }
+
+    h1 {
+        font-size: min(10vw, 10.8rem);
+    }
+
+    .pitch {
+        grid-template-columns: none;
+        align-self: end;
+        gap: 1.25rem;
+        padding-bottom: 1.5rem;
+    }
+
+    .hero-shot {
+        margin-top: 0.75rem;
+    }
+}
+
+@media (min-width: 64rem) {
+    footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 2rem;
+    }
+
+    .task {
+        grid-template-columns: 5fr 8fr;
+        gap: 3rem;
+        align-items: end;
+    }
+
+    .task h2 {
+        font-size: clamp(4rem, 6.4vw, 6.5rem);
+    }
+
+    .band-head {
+        grid-template-columns: 1fr 20rem;
+        align-items: end;
+        gap: 3rem;
+    }
+
+    .band-head p {
+        padding-bottom: 1.75rem;
+    }
+
+    .result {
+        width: auto;
+        margin-left: auto;
+    }
+
+    .ending {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+        gap: clamp(3rem, 7vw, 7rem);
+    }
+}
+
+/* Movimento: só quem não pediu para reduzir. */
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    .button,
+    .button-mark,
+    .button-streak {
+        transition: background-color 150ms, border-color 150ms;
+    }
+
+    .mask > span {
+        animation: line-up 700ms var(--rise) calc(var(--line-order, 0) * 90ms) backwards;
+    }
+
+    .n2 {
+        --line-order: 1;
+    }
+
+    .n3 {
+        --line-order: 2;
+    }
+
+    .n4 {
+        --line-order: 3;
+    }
+
+    .n5 {
+        --line-order: 4;
+    }
+
+    .hero-shot {
+        animation: shot-in 600ms var(--rise) 350ms backwards;
+    }
+
+    .after {
+        transition: visibility 700ms;
+    }
+
+    .after img {
+        transition: clip-path 700ms var(--rise);
+    }
+
+    .roll-up {
+        animation: roll-up 350ms var(--rise);
+    }
+
+    .roll-down {
+        animation: roll-down 350ms var(--rise);
+    }
+
+    .score-day:has(.roll-down) .number {
+        animation: blink 500ms steps(1);
+    }
+
+    .band.leveled {
+        --band-day: var(--on-mark);
+        --band-xp: var(--on-mark);
+        --focus: var(--ink);
+        --line: var(--on-mark);
+        background: var(--mark);
+        color: var(--on-mark);
+    }
+
+    .band.leveled .button:not(.button-streak) {
+        --edge: var(--on-mark);
+        color: var(--on-mark);
+    }
+
+    .js .reveal:not(.shown) {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    .reveal {
+        transition: opacity 500ms, transform 500ms var(--rise);
+    }
+
+    @media (min-width: 48rem) {
+        .l1 {
+            --line-order: 0;
+        }
+
+        .l2 {
+            --line-order: 1;
+        }
+
+        .l3 {
+            --line-order: 2;
+        }
+    }
+}
+
+@keyframes line-up {
+    from {
+        transform: translateY(110%);
+    }
+}
+
+@keyframes shot-in {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+}
+
+@keyframes roll-up {
+    from {
+        transform: translateY(100%);
+    }
+}
+
+@keyframes roll-down {
+    from {
+        transform: translateY(-100%);
+    }
+}
+
+@keyframes blink {
+    0%,
+    50% {
+        opacity: 0.25;
+    }
+
+    25%,
+    75% {
+        opacity: 1;
+    }
+}

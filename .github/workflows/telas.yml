@@ -120,6 +120,14 @@ jobs:
       - name: Telas
         run: npx playwright test tests/telas --browser=${{ matrix.browser }} --workers=1 --reporter=list
 
+      # As telas acima sujam o banco; o cache guarda a ofensiva do topo por 5 minutos.
+      - name: Fotos da página do projeto
+        if: matrix.browser == 'chromium'
+        run: |
+          php artisan migrate:fresh --seed --seeder=ScreenSeeder
+          php artisan cache:clear
+          npx playwright test tests/pagina-fotos --browser=chromium --workers=1 --reporter=list
+
       - name: Fotos e registros
         if: always()
         uses: actions/upload-artifact@v4
