@@ -279,3 +279,33 @@ Cada item: opções, escolha, motivo.
 
 - Escolha: visão própria em `resources/views/vendor/livewire`, com Anterior, página atual e Próxima.
 - Motivo: a da biblioteca mora em `vendor/`, que o Tailwind não lê, e saía sem estilo em produção.
+
+## 44. Testes que sobraram do Breeze
+
+- Escolha: apagar os que chamavam rotas inexistentes e os dois de exemplo. No lugar, `AuthTest` e `ProfileTest`, pelos componentes Livewire. A suíte Unit saiu do `phpunit.xml` porque ficou vazia.
+- Motivo: testavam uma versão do app que não existe mais.
+
+## 45. Teste de fumaça das rotas
+
+- Escolha: `RoutesTest` tem uma tabela com o status esperado de cada rota GET nomeada para visitante, usuário e administrador. Rota nova fora da tabela faz o teste falhar.
+- Motivo: obriga a decidir quem pode abrir cada tela nova.
+
+## 46. Endereço `/cadastro`
+
+- Escolha: abre o formulário de cadastro, como `/register`.
+- Motivo: abria o de login. O componente só reconhecia o nome da rota em inglês.
+
+## 47. "Agora" no lugar de "há 0 segundo"
+
+- Escolha: opção global do Carbon no `AppServiceProvider`.
+- Motivo: o texto sai de quatro telas; ajustar cada chamada deixaria a próxima de fora.
+
+## 48. Registro do login com Google
+
+- Escolha: usar o canal padrão do log.
+- Motivo: o código pedia um canal `auth` que não existe em `config/logging.php`, e o Laravel mandava o erro para o registro de emergência.
+
+## 49. O plano no repositório público
+
+- Escolha: `docs/plano.md` entrou sem a lista linha a linha dos defeitos e sem descrever falha ainda aberta em produção.
+- Motivo: a `main` ainda roda a versão antiga e o repositório é público.
