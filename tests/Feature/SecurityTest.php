@@ -32,6 +32,7 @@ use Minishlink\WebPush\WebPush;
 use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionProperty;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
 final class SecurityTest extends TestCase
@@ -226,6 +227,22 @@ final class SecurityTest extends TestCase
         $this->assertSame('joao@example.test', $user->email);
         $this->assertSame('42', $user->google_id);
         $this->assertNotNull($user->email_verified_at);
+    }
+
+    public function test_registration_survives_a_failure_to_send_the_welcome_email(): void
+    {
+        Mail::shouldReceive('to->send')->once()->andThrow(new TransportException('Falha de teste.'));
+
+        Livewire::test(LoginRegister::class)
+            ->set('nickname', 'alpinista_1')
+            ->set('email', 'nova@example.test')
+            ->set('password', self::STRONG_PASSWORD)
+            ->set('password_confirmation', self::STRONG_PASSWORD)
+            ->call('register')
+            ->assertHasNoErrors()
+            ->assertRedirect(route('dashboard'));
+
+        $this->assertAuthenticatedAs(User::query()->sole());
     }
 
     public function test_register_and_reset_refuse_a_weak_password(): void

@@ -18,6 +18,7 @@ use App\Mail\WelcomeEmail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class LoginRegister extends Component
 {
@@ -149,13 +150,9 @@ class LoginRegister extends Component
 
             event(new Registered($user));
 
-            Mail::to($user)->send(new WelcomeEmail($user));
-
             Auth::login($user);
 
             DB::commit();
-
-            return redirect(route('dashboard'));
         } catch (\Exception $e) {
             DB::rollBack();
 
@@ -168,6 +165,14 @@ class LoginRegister extends Component
             $this->addError('message', 'Ocorreu um erro ao realizar o cadastro.');
             return;
         }
+
+        try {
+            Mail::to($user)->send(new WelcomeEmail($user));
+        } catch (Throwable $exception) {
+            Log::error('Erro ao enviar e-mail de boas-vindas.', ['user_id' => $user->id, 'exception' => $exception]);
+        }
+
+        return redirect(route('dashboard'));
     }
 
     public function render()
