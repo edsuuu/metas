@@ -353,3 +353,20 @@ Cada item: opções, escolha, motivo.
 - Opções: ligar a tela; apagar.
 - Escolha: apagar a classe, as duas telas e a rota comentada.
 - Motivo: nenhuma rota, link ou texto do app levava a ela, e só havia dados de exemplo: nível, distintivos e ranking inventados.
+
+## 58. Página do projeto
+
+- Opções: contar o aplicativo por texto; pôr a regra da ofensiva para o leitor operar.
+- Escolha: contador com a mesma conta de `confirmStreak` e `getNextLevelXp`, que abre no dia 15, um clique antes do nível 2. A tabela no HTML traz os mesmos números sem JavaScript, e o teste compara os dois.
+- Motivo: a ofensiva é o que o projeto tem de próprio, e do zero o leitor precisaria de 16 cliques para ver o nível mudar.
+
+## 59. Fotos da página no celular
+
+- Opções: a foto de computador com rolagem própria; uma foto de celular para cada tela.
+- Escolha: foto de celular, por `<picture>`, recortada quando a parte de baixo não diz nada.
+- Motivo: em 1280 px reduzidos a 343 px o texto da tela não se lê, e a troca de 50% para 75% ficaria fora da vista.
+
+## 60. O que a página não diz
+
+- Escolha: nada das promessas das páginas legais, nenhum endereço do aplicativo e a lista do que não foi testado. A foto do login termina antes do botão do Google, que traz o logotipo.
+- Motivo: segue a decisão 40; a página só afirma o que o código ou o Actions mostram.
