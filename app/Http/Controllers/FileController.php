@@ -15,10 +15,9 @@ class FileController extends Controller
             abort(404);
         }
 
-        $content = Storage::disk($file->disk)->get($file->path);
-
-        return response($content)
-            ->header('Content-Type', $file->mime_type)
-            ->header('Content-Disposition', 'inline; filename="' . $file->filename . '"');
+        return Storage::disk($file->disk)->response($file->path, headers: [
+            'Content-Type' => $file->mime_type,
+            'Cache-Control' => 'private, max-age=86400',
+        ]);
     }
 }
