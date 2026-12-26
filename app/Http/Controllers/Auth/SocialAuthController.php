@@ -18,7 +18,7 @@ class SocialAuthController extends Controller
         try {
             return Socialite::driver('google')->redirect();
         } catch (\Exception $exception) {
-            Log::channel('auth')->error('Google Redirect Error: ' . $exception->getMessage(), [
+            Log::error('Google Redirect Error: ' . $exception->getMessage(), [
                 'exception' => $exception
             ]);
             return redirect()->route('login')->withErrors(['error' => 'Não foi possível redirecionar para o Google.']);
@@ -86,7 +86,7 @@ class SocialAuthController extends Controller
             return redirect()->route('register');
 
         } catch (\Exception $exception) {
-            Log::channel('auth')->error('Google Auth Error: ' . $exception->getMessage(), [
+            Log::error('Google Auth Error: ' . $exception->getMessage(), [
                 'exception' => $exception,
             ]);
 
