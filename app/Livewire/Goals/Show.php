@@ -97,7 +97,7 @@ class Show extends Component
             $this->dispatch('toast', message: "Ofensiva atualizada! +{$xpAmount} XP", type: 'success');
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Erro ao completar ofensiva: ' . $e->getMessage(), ['goal_id' => $this->goalId, 'exception' => $e]);
+            Log::error('Erro ao completar ofensiva: ' . $e->getMessage(), ['goal_uuid' => $this->uuid, 'exception' => $e]);
             $this->dispatch('toast', message: 'Erro ao registrar ofensiva.', type: 'error');
         }
     }
@@ -138,7 +138,7 @@ class Show extends Component
 
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Erro ao concluir meta: ' . $e->getMessage(), ['goal_id' => $this->goalId, 'exception' => $e]);
+            Log::error('Erro ao concluir meta: ' . $e->getMessage(), ['goal_uuid' => $this->uuid, 'exception' => $e]);
             $this->dispatch('toast', message: 'Erro ao concluir meta.', type: 'error');
         }
     }
@@ -162,12 +162,12 @@ class Show extends Component
 
             $this->redirect(route('goals.index'), navigate: true);
         } catch (\Exception $e) {
-            Log::error('Erro ao desativar meta: ' . $e->getMessage(), ['goal_id' => $this->goalId]);
+            Log::error('Erro ao desativar meta: ' . $e->getMessage(), ['goal_uuid' => $this->uuid]);
             $this->dispatch('toast', message: 'Erro ao desativar meta.', type: 'error');
         }
     }
 
-    public function deleteGoal(): void
+    public function deleteGoal(StreakService $streakService): void
     {
         try {
             $goal = $this->goal;
@@ -178,13 +178,14 @@ class Show extends Component
             }
 
             $goal->delete();
+            $streakService->forgetCachedGlobalStreak($goal->user_id);
 
             $this->showDeleteModal = false;
             session()->flash('toast', ['message' => 'Meta excluída com sucesso!', 'type' => 'success']);
 
             $this->redirect(route('goals.index'), navigate: true);
         } catch (\Exception $e) {
-            Log::error('Erro ao excluir meta: ' . $e->getMessage(), ['goal_id' => $this->goalId]);
+            Log::error('Erro ao excluir meta: ' . $e->getMessage(), ['goal_uuid' => $this->uuid]);
             $this->dispatch('toast', message: 'Erro ao excluir meta.', type: 'error');
         }
     }

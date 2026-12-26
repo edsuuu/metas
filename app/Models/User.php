@@ -34,13 +34,6 @@ class User extends Authenticatable implements Auditable
         'location_metadata',
     ];
 
-    /**
-     * The accessors to append to the model's array form.
-     *
-     * @var array
-     */
-    protected $appends = ['current_xp', 'avatar_url', 'streak'];
-
     public function experiences()
     {
         return $this->hasMany(Experience::class);
@@ -87,7 +80,7 @@ class User extends Authenticatable implements Auditable
 
     public function getStreakAttribute(): int
     {
-        return app(\App\Services\StreakService::class)->getGlobalStreak($this);
+        return app(\App\Services\StreakService::class)->getCachedGlobalStreak($this);
     }
 
     /**
