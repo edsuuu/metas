@@ -102,12 +102,12 @@ class CreateEdit extends Component
             $this->validateOnly('title');
             $this->validateOnly('category');
         }
-        $this->step++;
+        $this->step = 2;
     }
 
     public function prevStep(): void
     {
-        $this->step--;
+        $this->step = 1;
     }
 
     public function addMicroTask(): void
