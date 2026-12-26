@@ -66,7 +66,7 @@
                     </span>
                     Última atualização: 24 de Maio de 2024
                 </span>
-                <h1 class="text-4xl md:text-5xl font-black text-[#111815]  tracking-tight leading-tight">
+                <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-[#111815]  tracking-tight leading-tight">
                     Responsabilidades Detalhadas
                 </h1>
                 <p class="mt-4 text-lg text-gray-500  max-w-2xl">

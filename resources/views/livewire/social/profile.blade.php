@@ -20,7 +20,7 @@
                         @endif
                     </div>
                 </div>
-                <div class="flex-1 pb-2 space-y-3 w-full md:w-auto">
+                <div class="flex-1 pb-2 md:pt-24 space-y-3 w-full md:w-auto">
                     <div class="flex flex-wrap items-center gap-3">
                         <h1 class="text-2xl md:text-3xl font-extrabold uppercase tracking-tighter">
                             {{ $profileUser->name }}

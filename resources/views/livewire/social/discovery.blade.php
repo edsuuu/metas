@@ -18,18 +18,18 @@
         <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
             <div class="bg-gray-100 p-1 rounded-full flex w-full max-w-md border border-gray-200">
                 <button wire:click="$set('tab', 'discovery')"
-                    class="flex-1 min-h-11 px-1 sm:px-4 text-sm sm:text-base font-bold rounded-full transition-all {{ $tab === 'discovery' ? 'bg-white text-[#111815] shadow-sm' : 'text-gray-500 hover:text-primary' }}">
+                    class="flex-1 min-w-0 min-h-11 px-1 sm:px-4 text-sm sm:text-base font-bold rounded-full transition-colors {{ $tab === 'discovery' ? 'bg-white text-[#111815] shadow-sm' : 'text-gray-500 hover:text-primary' }}">
                     Descobrir
                 </button>
                 <button wire:click="$set('tab', 'sent')"
-                    class="flex-1 min-h-11 px-1 sm:px-4 text-sm sm:text-base font-bold rounded-full transition-all {{ $tab === 'sent' ? 'bg-white text-[#111815] shadow-sm' : 'text-gray-500 hover:text-primary' }}">
+                    class="flex-1 min-w-0 min-h-11 px-1 sm:px-4 text-sm sm:text-base font-bold rounded-full transition-colors {{ $tab === 'sent' ? 'bg-white text-[#111815] shadow-sm' : 'text-gray-500 hover:text-primary' }}">
                     Enviados ({{ $pendingSent->count() }})
                 </button>
                 <button wire:click="$set('tab', 'received')"
-                    class="flex-1 min-h-11 px-1 sm:px-4 text-sm sm:text-base font-bold rounded-full transition-all relative {{ $tab === 'received' ? 'bg-white text-[#111815] shadow-sm' : 'text-gray-500 hover:text-primary' }}">
+                    class="flex-1 min-w-0 min-h-11 px-1 sm:px-4 text-sm sm:text-base font-bold rounded-full transition-colors relative {{ $tab === 'received' ? 'bg-white text-[#111815] shadow-sm' : 'text-gray-500 hover:text-primary' }}">
                     Recebidos ({{ $pendingReceived->count() }})
                     @if ($pendingReceived->count() > 0)
-                        <span class="absolute top-2 right-2 size-2 bg-secondary rounded-full"></span>
+                        <span class="absolute top-1 right-1 sm:top-2 sm:right-2 size-2 bg-secondary rounded-full"></span>
                     @endif
                 </button>
             </div>
@@ -58,24 +58,24 @@
                 @if ($tab === 'discovery')
                     @foreach ($users as $user)
                         <div
-                            class="bg-white p-5 rounded-3xl border border-[#dbe6e1] flex items-center gap-4 transition-all hover:-translate-y-1">
+                            class="bg-white p-4 sm:p-5 rounded-3xl border border-[#dbe6e1] flex items-center gap-3 sm:gap-4 transition-all hover:-translate-y-1">
                             <a href="{{ route('social.profile', $user->nickname ?: $user->id) }}"
-                                class="flex-1 flex items-center gap-4 group" wire:navigate>
+                                class="flex-1 min-w-0 flex items-center gap-3 sm:gap-4 group" wire:navigate>
                                 <div class="relative shrink-0">
                                     <div
-                                        class="size-16 rounded-2xl overflow-hidden bg-gray-100 group-hover:scale-105 transition-transform">
+                                        class="size-12 sm:size-16 rounded-2xl overflow-hidden bg-gray-100 group-hover:scale-105 transition-transform">
                                         <img alt="{{ $user->name }}" class="w-full h-full object-cover"
                                             src="{{ $user->avatar_url ?: 'https://ui-avatars.com/api/?name=' . urlencode($user->name) }}" />
                                     </div>
                                 </div>
-                                <div class="flex-1">
+                                <div class="flex-1 min-w-0">
                                     <h3 class="font-bold group-hover:underline">{{ $user->name }}</h3>
                                     <p class="text-xs text-gray-500 font-medium">
                                         @ {{ $user->nickname ?: str_replace(' ', '_', strtolower($user->name)) }}</p>
                                 </div>
                             </a>
                             <button wire:click="sendRequest({{ $user->id }})" wire:loading.attr="disabled"
-                                class="px-4 py-2 bg-primary text-[#111815] font-bold text-sm rounded-xl hover:scale-105 transition-transform">
+                                class="shrink-0 min-h-11 px-4 py-2 bg-primary text-[#111815] font-bold text-sm rounded-xl hover:scale-105 transition-transform">
                                 Adicionar
                             </button>
                         </div>
