@@ -35,7 +35,7 @@
             </div>
 
             @if ($activeGoals->isNotEmpty())
-                <div class="gap-4 md:columns-2 lg:gap-6">
+                <div class="grid items-start gap-4 md:grid-cols-2 lg:gap-6">
                     @foreach ($activeGoals as $goal)
                         @include('livewire.goals.card', ['withActions' => true])
                     @endforeach

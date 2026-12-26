@@ -1,6 +1,6 @@
 {{-- Cartão de meta de Início e de Minhas metas. Com $withActions mostra confirmar ofensiva e concluir. --}}
 <article wire:key="goal-{{ $goal->id }}" x-data="{ expanded: false }"
-    class="card mb-4 inline-block w-full break-inside-avoid overflow-hidden align-top lg:mb-6">
+    class="card overflow-hidden">
     <div class="flex items-start gap-3 px-4 pt-4 sm:px-5">
         <span class="flex size-11 shrink-0 items-center justify-center rounded-xl {{ $goal->styles['bg'] }} {{ $goal->styles['color'] }}">
             <span class="icon" aria-hidden="true">{{ $goal->styles['icon'] }}</span>

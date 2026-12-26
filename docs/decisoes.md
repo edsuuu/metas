@@ -309,3 +309,9 @@ Cada item: opções, escolha, motivo.
 
 - Escolha: `docs/plano.md` entrou sem a lista linha a linha dos defeitos e sem descrever falha ainda aberta em produção.
 - Motivo: a `main` ainda roda a versão antiga e o repositório é público.
+
+## 50. Cartões de meta em grade
+
+- Opções: colunas de texto do CSS, que encaixam os cartões; grade.
+- Escolha: grade.
+- Motivo: no Safari o cartão do topo da segunda coluna descia alguns pixels, e nas colunas a ordem de leitura vai para baixo antes de ir para o lado.

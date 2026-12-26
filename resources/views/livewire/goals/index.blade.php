@@ -17,7 +17,7 @@
     <h2 class="sr-only">Lista de metas</h2>
 
     @if ($goals->isNotEmpty())
-        <div class="gap-4 md:columns-2 lg:gap-6 xl:columns-3">
+        <div class="grid items-start gap-4 md:grid-cols-2 lg:gap-6 xl:grid-cols-3">
             @foreach ($goals as $goal)
                 @include('livewire.goals.card', ['withActions' => false])
             @endforeach
