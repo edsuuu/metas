@@ -26,6 +26,6 @@
         <p>O acesso e a utilização do Everest estão condicionados à sua aceitação e cumprimento destes Termos de Serviço. Estes termos aplicam-se a todos os visitantes, usuários e outras pessoas que acessem ou utilizem o Serviço.</p>
         <p>Ao clicar em "Criar conta" ou utilizar qualquer funcionalidade do App, você confirma que leu, entendeu e concorda em estar vinculado a estas regras. Se você não concordar com qualquer termo aqui descrito, solicitamos gentilmente que interrompa o uso imediatamente.</p>
         <h3>Nota importante</h3>
-        <p>Estes termos podem ser atualizados periodicamente para refletir melhorias no serviço ou mudanças regulatórias. Notificaremos você sobre alterações significativas através do e-mail cadastrado ou de avisos na própria plataforma.</p>
+        <p>Estes termos podem ser atualizados periodicamente para refletir melhorias no serviço ou mudanças regulatórias. Notificaremos você sobre alterações significativas através do <span class="whitespace-nowrap">e-mail</span> cadastrado ou de avisos na própria plataforma.</p>
     </section>
 </x-legal-page>

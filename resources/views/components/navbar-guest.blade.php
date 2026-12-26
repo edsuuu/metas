@@ -9,7 +9,7 @@
 <header x-data="{ menuOpen: false }" x-on:keydown.escape="menuOpen = false; $refs.menu.focus()"
     class="sticky top-0 z-40 border-b border-line bg-surface">
     <div class="shell flex min-h-16 flex-wrap items-center justify-between gap-x-8 md:flex-nowrap">
-        <a href="{{ route('home') }}" class="flex min-h-11 items-center gap-2 text-xl font-extrabold tracking-tight"
+        <a href="{{ route('home') }}" class="flex min-h-16 shrink-0 items-center gap-2 text-xl font-extrabold tracking-tight"
             wire:navigate>
             <img src="{{ asset('favicon.svg') }}" alt="" class="size-8">
             Everest

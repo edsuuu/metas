@@ -19,7 +19,7 @@
             </div>
         </aside>
 
-        <div class="mx-auto w-full max-w-[680px] space-y-6 lg:col-span-6">
+        <div class="w-full space-y-6 lg:col-span-6 lg:mx-auto lg:max-w-[680px]">
             <form wire:submit="submitPost" class="card p-4 sm:p-5">
                 <div class="flex items-start gap-3">
                     <x-avatar :user="Auth::user()" class="size-11 text-lg" />

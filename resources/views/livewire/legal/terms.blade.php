@@ -20,7 +20,7 @@
         <h2>2. Coleta de dados</h2>
         <p>Para fornecer a melhor experiência de acompanhamento de metas, coletamos informações essenciais que você nos fornece:</p>
         <ul>
-            <li>Informações de conta (nome, e-mail, apelido e senha criptografada).</li>
+            <li>Informações de conta (nome, <span class="whitespace-nowrap">e-mail</span>, apelido e senha criptografada).</li>
             <li>Conteúdo de metas, prazos e métricas de progresso inseridos por você.</li>
             <li>Dados técnicos de acesso, como endereço IP e tipo de dispositivo, para otimização de performance.</li>
         </ul>

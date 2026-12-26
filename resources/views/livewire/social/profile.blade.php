@@ -62,7 +62,7 @@
         </aside>
 
         <section class="lg:order-1">
-            <div class="mx-auto max-w-[680px] space-y-6">
+            <div class="space-y-6">
                 <h2 class="section-title">Postagens</h2>
 
                 @forelse ($posts as $post)

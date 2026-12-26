@@ -9,8 +9,8 @@
         <div class="mt-4 grid grid-cols-3 border-b border-line" role="group" aria-label="Listas">
             @foreach ([
                 'discovery' => 'Descobrir',
-                'sent' => 'Enviados (' . $pendingSent->count() . ')',
-                'received' => 'Recebidos (' . $pendingReceived->count() . ')',
+                'sent' => 'Enviados' . ($pendingSent->isEmpty() ? '' : " ({$pendingSent->count()})"),
+                'received' => 'Recebidos' . ($pendingReceived->isEmpty() ? '' : " ({$pendingReceived->count()})"),
             ] as $value => $label)
                 <button type="button" wire:click="$set('tab', '{{ $value }}')"
                     aria-pressed="{{ $tab === $value ? 'true' : 'false' }}"

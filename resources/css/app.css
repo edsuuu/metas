@@ -133,6 +133,10 @@
 
     .btn-quiet {
         @apply px-3 text-muted hover:bg-line/50 hover:text-ink;
+
+        &:disabled {
+            @apply border-transparent bg-transparent;
+        }
     }
 
     .btn-icon {

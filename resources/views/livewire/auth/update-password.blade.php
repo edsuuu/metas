@@ -1,4 +1,4 @@
-<div class="max-w-2xl">
+<div class="lg:max-w-2xl">
     <a href="{{ route('profile.edit') }}" class="btn btn-quiet mb-4 -ml-3" wire:navigate>
         <span class="icon" aria-hidden="true">arrow_back</span>
         Editar perfil
@@ -33,7 +33,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-4">
-            <x-primary-button wire:loading.attr="disabled">Salvar senha</x-primary-button>
+            <x-primary-button wire:loading.attr="disabled" class="w-full sm:w-auto">Salvar senha</x-primary-button>
             @if (session('status') === 'password-updated')
                 <p role="status" class="font-bold text-primary-ink">Senha trocada.</p>
             @endif
