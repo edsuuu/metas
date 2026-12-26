@@ -26,6 +26,18 @@ final class GoalsTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_goal_form_never_leaves_its_two_steps(): void
+    {
+        Livewire::actingAs(User::factory()->create())->test(CreateEdit::class)
+            ->set('title', 'Ler todos os dias')
+            ->call('nextStep')
+            ->call('nextStep')
+            ->assertSet('step', 2)
+            ->call('prevStep')
+            ->call('prevStep')
+            ->assertSet('step', 1);
+    }
+
     public function test_editing_a_goal_keeps_the_completed_tasks(): void
     {
         $goal = $this->createGoal();
@@ -119,8 +131,8 @@ final class GoalsTest extends TestCase
         $goal = $this->createGoal(['category' => 'financeiro']);
         $goal->microTasks()->createMany([['title' => 'Uma', 'is_completed' => true], ['title' => 'Duas'], ['title' => 'Três']]);
 
-        Livewire::actingAs($goal->user)->test(Index::class)->assertSee('33%')->assertSeeHtml('bg-blue-500');
-        Livewire::actingAs($goal->user)->test(Show::class, ['uuid' => $goal->uuid])->assertSee('33%')->assertSeeHtml('bg-blue-500');
+        Livewire::actingAs($goal->user)->test(Index::class)->assertSee('33%')->assertSeeHtml('text-blue-700');
+        Livewire::actingAs($goal->user)->test(Show::class, ['uuid' => $goal->uuid])->assertSee('33%')->assertSeeHtml('text-blue-700');
     }
 
     public function test_reminder_ignores_archived_and_completed_goals(): void

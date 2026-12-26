@@ -66,7 +66,7 @@ jobs:
       # O package.json não muda: o deploy roda npm ci e não deve baixar navegador.
       - name: Playwright
         run: |
-          npm i --no-save --no-audit --no-fund @playwright/test@1
+          npm i --no-save --no-audit --no-fund @playwright/test@1 @axe-core/playwright@4
           npx playwright install --with-deps ${{ matrix.browser }}
 
       # Sem --no-reload o serve ignora as variáveis do job e usa um processo só.

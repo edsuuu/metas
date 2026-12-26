@@ -1,4 +1,5 @@
 // Prova de tela: roda só no GitHub Actions (.github/workflows/telas.yml), com os dados do ScreenSeeder.
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const BASE_URL = 'http://127.0.0.1:8000';
@@ -90,6 +91,45 @@ function overflowingElements() {
         .concat(`largura ${scrollers.map((element) => element.scrollWidth)}`);
 }
 
+// Regras do design system que valem em toda tela (docs/decisoes.md).
+function designProblems() {
+    const isMobile = innerWidth < 768;
+    const problems = [];
+    const isVisible = (element) => {
+        const { width, height } = element.getBoundingClientRect();
+        // 1 px é o sr-only: existe só para o leitor de tela.
+        return width > 1 && height > 1 && element.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+    };
+    const report = (rule, element) =>
+        problems.push(`${rule}: <${element.localName} class="${element.getAttribute('class')}"> ${element.textContent.trim().slice(0, 40)}`);
+    const readableText = (element) => {
+        const copy = element.cloneNode(true);
+        copy.querySelectorAll('[aria-hidden="true"]').forEach((hidden) => hidden.remove());
+        return copy.textContent.trim() || [...copy.querySelectorAll('img')].map((image) => image.alt).join('');
+    };
+
+    for (const element of document.querySelectorAll('body *')) {
+        if (!isVisible(element)) continue;
+        const hasText = [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+        if (hasText && parseFloat(getComputedStyle(element).fontSize) < 12) report('texto menor que 12 px', element);
+        if (element.matches('img:not([alt])')) report('imagem sem alt', element);
+        if (element.matches('.icon') && element.scrollWidth > element.clientWidth) report('ícone fora do icon_names', element);
+        if (element.matches('a, button') && !element.ariaLabel && !readableText(element)) report('sem nome para leitor de tela', element);
+        if (element.matches('input, select, textarea') && !element.ariaLabel && !element.labels.length) report('campo sem rótulo', element);
+
+        // Link no meio de uma frase fica com a altura do texto, como a WCAG 2.5.8 permite.
+        const isTarget = element.matches('a, button, input, select, textarea') && getComputedStyle(element).display !== 'inline';
+        if (isMobile && isTarget) {
+            const { width, height } = (element.closest('label') ?? element).getBoundingClientRect();
+            if (width < 43.9 || height < 43.9) report(`alvo de ${Math.round(width)}x${Math.round(height)}`, element);
+        }
+    }
+    const titles = [...document.querySelectorAll('h1')].filter(isVisible).length;
+    if (titles !== 1) problems.push(`${titles} h1 na página`);
+
+    return problems;
+}
+
 async function checkScreen(page, browserName, name, path) {
     // Mede com a fonte já carregada, não com a reserva.
     const response = await page.goto(path, { waitUntil: 'networkidle' });
@@ -109,6 +149,13 @@ async function checkScreen(page, browserName, name, path) {
             ),
         );
         expect.soft(await page.evaluate(overflowingElements), `rolagem lateral em ${width} px`).toEqual([]);
+        expect.soft(await page.evaluate(designProblems), `regras de tela em ${width} px`).toEqual([]);
+
+        if (browserName === 'chromium' && (width === 375 || width === 1440)) {
+            const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+            const summary = violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target).join(' | ')}`);
+            expect.soft(summary, `acessibilidade em ${width} px`).toEqual([]);
+        }
 
         if (browserName === 'chromium' || width === 375 || width === 1440) {
             await page.screenshot({ path: `fotos/${browserName}/${name}-${width}.png`, fullPage: true });
@@ -153,6 +200,42 @@ test.describe('telas', () => {
     }
 });
 
+test.describe('visitante', () => {
+    test('cartão de exemplo sobe a montanha', async ({ page }) => {
+        await page.goto('/');
+        const task = page.getByRole('checkbox', { name: 'Correr 2 km' });
+        await expect(task).toHaveAttribute('aria-checked', 'false');
+        await task.press('Space');
+        await expect(task).toHaveAttribute('aria-checked', 'true');
+        await expect(page.getByText('75%')).toBeVisible();
+    });
+
+    test('menu do celular abre, diz que abriu e fecha com Esc', async ({ page, browserName }) => {
+        await page.setViewportSize({ width: 320, height: 740 });
+        await page.goto('/');
+        const menu = page.getByRole('button', { name: 'Menu' });
+        await expect(page.getByRole('link', { name: 'Planos' })).toBeHidden();
+        await menu.click();
+        await expect(menu).toHaveAttribute('aria-expanded', 'true');
+        await expect(page.getByRole('link', { name: 'Planos' })).toBeVisible();
+        expect(await page.evaluate(designProblems)).toEqual([]);
+        await page.screenshot({ path: `fotos/${browserName}/menu-visitante.png` });
+        await page.keyboard.press('Escape');
+        await expect(menu).toHaveAttribute('aria-expanded', 'false');
+        await expect(menu).toBeFocused();
+    });
+
+    test('login errado mostra o erro', async ({ page, browserName }) => {
+        await page.setViewportSize({ width: 375, height: 740 });
+        await page.goto('/login');
+        await page.locator('#email').fill('ninguem@example.test');
+        await page.locator('#password').fill('errada');
+        await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+        await expect(page.getByRole('alert')).toBeVisible();
+        await page.screenshot({ path: `fotos/${browserName}/login-erro.png`, fullPage: true });
+    });
+});
+
 test.describe('interação', () => {
     test.beforeEach(({ page }) => login(page, 'ana_exemplo'));
 
@@ -168,13 +251,13 @@ test.describe('interação', () => {
 
     test('confirmar ofensiva no painel mostra aviso', async ({ page }) => {
         await page.goto('/dashboard');
-        await page.getByRole('button', { name: /Confirmar Ofensiva/ }).click();
+        await page.getByRole('button', { name: /Confirmar ofensiva/ }).click();
         await expect(page.getByText(/Ofensiva atualizada!/)).toBeVisible();
     });
 
-    test('Excluir Meta abre o modal, Esc fecha, e confirmar exclui', async ({ page }) => {
+    test('Excluir meta abre o modal, Esc fecha, e confirmar exclui', async ({ page }) => {
         const title = page.getByRole('heading', { name: 'Excluir Meta' });
-        const openModal = page.getByRole('button', { name: /Excluir Meta/ });
+        const openModal = page.getByRole('button', { name: /Excluir meta/ });
 
         await page.goto(GOAL_WITH_DEADLINE);
         await openModal.click();
@@ -194,6 +277,40 @@ test.describe('interação', () => {
         await expect(page.getByText('Guardar dinheiro para a viagem')).toHaveCount(0);
     });
 
+    test('barra do celular leva aos cinco destinos e o foco aparece', async ({ page, browserName }) => {
+        await page.setViewportSize({ width: 375, height: 740 });
+        await page.goto('/dashboard');
+        const bar = page.getByRole('navigation', { name: 'Principal' });
+        await expect(bar.getByRole('link')).toHaveText([/Início/, /Metas/, /Social/, /Explorar/, /Perfil/]);
+        expect((await bar.boundingBox()).y + (await bar.boundingBox()).height).toBeCloseTo(740, 0);
+
+        await page.getByRole('button', { name: 'Menu da conta' }).focus();
+        await page.keyboard.press('Enter');
+        await expect(page.getByRole('link', { name: 'Editar perfil' })).toBeVisible();
+        await page.screenshot({ path: `fotos/${browserName}/menu-da-conta.png` });
+        await page.keyboard.press('Escape');
+        const trigger = page.getByRole('button', { name: 'Menu da conta' });
+        await expect(trigger).toBeFocused();
+        expect(await trigger.evaluate((element) => getComputedStyle(element).outlineWidth)).toBe('2px');
+
+        await bar.getByRole('link', { name: 'Metas' }).click();
+        await page.waitForURL('**/metas');
+        await expect(bar.locator('[aria-current="page"]')).toContainText('Metas');
+    });
+
+    test('formulário da meta: Enter adiciona a tarefa sem salvar', async ({ page, browserName }) => {
+        await page.setViewportSize({ width: 375, height: 740 });
+        await page.goto('/metas/manage');
+        await page.locator('#title').fill('Subir a serra a pé');
+        await page.getByRole('button', { name: 'Continuar' }).click();
+        await page.locator('#new-task').fill('Escolher a trilha');
+        await page.locator('#new-task').press('Enter');
+        await expect(page.getByRole('button', { name: 'Remover Escolher a trilha' })).toBeVisible();
+        expect(new URL(page.url()).pathname).toBe('/metas/manage');
+        expect(await page.evaluate(designProblems)).toEqual([]);
+        await page.screenshot({ path: `fotos/${browserName}/meta-tarefas.png`, fullPage: true });
+    });
+
     for (const [name, path] of [['feed', '/social/feed'], ['perfil', '/social/perfil']]) {
         test(`editar post de duas linhas no ${name}`, async ({ page }) => {
             const field = page.locator('textarea[wire\\:model="editContent"]');
@@ -210,7 +327,7 @@ test.describe('interação', () => {
             await openPostMenu(page, 'Treino de hoje feito.');
             await page.getByRole('button', { name: 'Editar', exact: true }).click();
             await expect(field).toBeVisible();
-            await page.getByRole('button', { name: 'Atualizar' }).click();
+            await page.getByRole('button', { name: 'Salvar' }).click();
             await expect(page.getByText('Post atualizado!')).toBeVisible();
             await expect(field).toBeHidden();
             expect(consoleErrors).toEqual([]);
@@ -223,24 +340,26 @@ test.describe('interação', () => {
         await expect(page.getByText('Davi Sugestão')).toBeVisible();
     });
 
-    test('denunciar post abre o modal e Cancelar fecha', async ({ page }) => {
+    test('denunciar post abre o modal e Cancelar fecha', async ({ page, browserName }) => {
         const title = page.getByRole('heading', { name: 'Denunciar Postagem' });
 
         await page.goto('/social/feed');
         await openPostMenu(page, 'Primeira trilha');
         await page.getByRole('button', { name: 'Denunciar Postagem' }).click();
         await expect(title).toBeVisible();
+        await page.screenshot({ path: `fotos/${browserName}/denunciar.png` });
         await page.getByRole('button', { name: 'Cancelar' }).click();
         await expect(title).toBeHidden();
     });
 
-    test('foto do post abre em um só visualizador e Esc fecha', async ({ page }) => {
+    test('foto do post abre em um só visualizador e Esc fecha', async ({ page, browserName }) => {
         await page.goto('/social/feed');
         await page.locator('article', { hasText: 'Primeira trilha' }).locator('img[src*="/files/"]').click();
-        await expect(page.getByText('Incentivar')).toBeVisible();
+        await expect(page.getByRole('dialog', { name: 'Foto da postagem' })).toBeVisible();
         await expect(page.locator('img[src*="/files/"]:visible')).toHaveCount(2);
+        await page.screenshot({ path: `fotos/${browserName}/visualizador.png` });
         await page.keyboard.press('Escape');
-        await expect(page.getByText('Incentivar')).toHaveCount(0);
+        await expect(page.getByRole('dialog', { name: 'Foto da postagem' })).toHaveCount(0);
     });
 
     test('botão de comentários responde no perfil', async ({ page }) => {
@@ -249,7 +368,7 @@ test.describe('interação', () => {
 
         await page.goto('/social/perfil/bruno_teste');
         await expect(comment).toBeVisible();
-        await post.getByRole('button', { name: /chat_bubble|comentários/i }).click();
+        await post.getByRole('button', { name: /^Comentários/ }).click();
         await expect(comment).toBeHidden();
         expect(consoleErrors).toEqual([]);
     });
@@ -314,6 +433,21 @@ test.describe('interação', () => {
         await page.goto('/confirmar-senha');
         await page.locator('form').getByRole('button', { name: 'Sair' }).click();
         await page.waitForURL(BASE_URL + '/');
-        await expect(page.getByRole('link', { name: 'Crie sua conta' }).first()).toBeVisible();
+        await expect(page.getByRole('link', { name: 'Criar conta grátis' }).first()).toBeVisible();
     });
+});
+
+test('administrador: menu do celular e paginação dos chamados', async ({ page, browserName }) => {
+    await login(page, 'equipe_everest');
+    await page.setViewportSize({ width: 375, height: 740 });
+    await page.goto('/admin/tickets');
+    await page.getByRole('button', { name: 'Próxima' }).click();
+    await expect(page.getByText('Página 2 de 2')).toBeVisible();
+    await expect(page.getByRole('link', { name: /EV-teste-/ })).toHaveCount(3);
+
+    await page.getByRole('button', { name: 'Abrir menu' }).click();
+    await expect(page.getByRole('link', { name: 'Denúncias' })).toBeVisible();
+    await page.screenshot({ path: `fotos/${browserName}/menu-admin.png` });
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('link', { name: 'Denúncias' })).toBeHidden();
 });

@@ -49,7 +49,7 @@ final class SocialTest extends TestCase
             Friendship::create(['user_id' => $sender->id, 'friend_id' => $receiver->id, 'status' => 'accepted']);
 
             Livewire::actingAs($user)->test(Profile::class, ['identifier' => (string) $friend->id])
-                ->assertSee('Parar de Seguir')
+                ->assertSee('Parar de seguir')
                 ->call('toggleFollow')
                 ->assertSee('Adicionar amigo');
             $this->assertDatabaseCount('friendships', 0);
@@ -152,7 +152,7 @@ final class SocialTest extends TestCase
             SocialPost::create(['user_id' => $user->id, 'content' => "Post {$number}"]);
         }
 
-        $page = Livewire::actingAs($user)->test(Profile::class)->assertSeeInOrder(['1', 'Metas Batidas']);
+        $page = Livewire::actingAs($user)->test(Profile::class)->assertSeeInOrder(['1', 'Metas batidas']);
         $this->assertCount(10, $page->viewData('posts'));
         $this->assertSame(1, $page->viewData('stats')['completedGoals']);
 

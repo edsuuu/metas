@@ -99,6 +99,15 @@ final class SupportTest extends TestCase
         $this->assertSame(1, $page->viewData('stats')['pending_tickets']);
     }
 
+    public function test_reply_email_links_to_the_ticket_by_protocol(): void
+    {
+        $ticket = $this->createTicket();
+        $reply = $ticket->replies()->make(['message' => 'Resposta de teste.']);
+
+        $this->view('emails.support.ticket-replied', ['ticket' => $ticket, 'reply' => $reply])
+            ->assertSee(route('support.ticket.show', $ticket->protocol));
+    }
+
     private function createTicket(array $attributes = []): SupportTicket
     {
         return SupportTicket::create([

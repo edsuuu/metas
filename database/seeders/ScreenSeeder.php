@@ -149,9 +149,20 @@ final class ScreenSeeder extends Seeder
             'message' => 'Como faço para mudar o prazo de uma meta?',
             'status' => 'in_progress',
         ]);
+        // Com o primeiro somam 23: mais que uma página da equipe (20), para provar a paginação.
+        for ($number = 2; $number <= 23; $number++) {
+            SupportTicket::create([
+                'protocol' => "EV-teste-{$number}",
+                'name' => 'Visitante de Teste',
+                'email' => 'visitante@example.test',
+                'subject' => 'Sugestão de Melhoria',
+                'message' => 'Mensagem de teste.',
+                'status' => ['pending', 'in_progress', 'resolved', 'closed'][$number % 4],
+            ]);
+        }
         $ticket->replies()->create([
             'user_id' => $admin->id,
-            'message' => 'Abra a meta e toque em Editar Meta.',
+            'message' => 'Abra a meta e toque em Editar meta.',
             'is_admin' => true,
         ]);
     }
