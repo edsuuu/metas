@@ -158,7 +158,7 @@ async function checkScreen(page, browserName, name, path) {
         }
 
         if (browserName === 'chromium' || width === 375 || width === 1440) {
-            await page.screenshot({ path: `fotos/${browserName}/${name}-${width}.png`, fullPage: true });
+            await page.screenshot({ path: `fotos/${browserName}/${name}-${width}.png`, animations: 'disabled', fullPage: true });
         }
     }
 
@@ -219,7 +219,7 @@ test.describe('visitante', () => {
         await expect(menu).toHaveAttribute('aria-expanded', 'true');
         await expect(page.getByRole('link', { name: 'Planos' })).toBeVisible();
         expect(await page.evaluate(designProblems)).toEqual([]);
-        await page.screenshot({ path: `fotos/${browserName}/menu-visitante.png` });
+        await page.screenshot({ path: `fotos/${browserName}/menu-visitante.png`, animations: 'disabled' });
         await page.keyboard.press('Escape');
         await expect(menu).toHaveAttribute('aria-expanded', 'false');
         await expect(menu).toBeFocused();
@@ -232,7 +232,7 @@ test.describe('visitante', () => {
         await page.locator('#password').fill('errada');
         await page.getByRole('button', { name: 'Entrar', exact: true }).click();
         await expect(page.getByRole('alert')).toBeVisible();
-        await page.screenshot({ path: `fotos/${browserName}/login-erro.png`, fullPage: true });
+        await page.screenshot({ path: `fotos/${browserName}/login-erro.png`, animations: 'disabled', fullPage: true });
     });
 });
 
@@ -287,7 +287,7 @@ test.describe('interação', () => {
         await page.getByRole('button', { name: 'Menu da conta' }).focus();
         await page.keyboard.press('Enter');
         await expect(page.getByRole('link', { name: 'Editar perfil' })).toBeVisible();
-        await page.screenshot({ path: `fotos/${browserName}/menu-da-conta.png` });
+        await page.screenshot({ path: `fotos/${browserName}/menu-da-conta.png`, animations: 'disabled' });
         await page.keyboard.press('Escape');
         const trigger = page.getByRole('button', { name: 'Menu da conta' });
         await expect(trigger).toBeFocused();
@@ -308,7 +308,7 @@ test.describe('interação', () => {
         await expect(page.getByRole('button', { name: 'Remover Escolher a trilha' })).toBeVisible();
         expect(new URL(page.url()).pathname).toBe('/metas/manage');
         expect(await page.evaluate(designProblems)).toEqual([]);
-        await page.screenshot({ path: `fotos/${browserName}/meta-tarefas.png`, fullPage: true });
+        await page.screenshot({ path: `fotos/${browserName}/meta-tarefas.png`, animations: 'disabled', fullPage: true });
     });
 
     for (const [name, path] of [['feed', '/social/feed'], ['perfil', '/social/perfil']]) {
@@ -357,7 +357,7 @@ test.describe('interação', () => {
         await page.locator('article', { hasText: 'Primeira trilha' }).locator('img[src*="/files/"]').click();
         await expect(page.getByRole('dialog', { name: 'Foto da postagem' })).toBeVisible();
         await expect(page.locator('img[src*="/files/"]:visible')).toHaveCount(2);
-        await page.screenshot({ path: `fotos/${browserName}/visualizador.png` });
+        await page.screenshot({ path: `fotos/${browserName}/visualizador.png`, animations: 'disabled' });
         await page.keyboard.press('Escape');
         await expect(page.getByRole('dialog', { name: 'Foto da postagem' })).toHaveCount(0);
     });
@@ -426,7 +426,7 @@ test.describe('interação', () => {
         await page.locator('#message').fill('Não encontrei onde mudar o prazo da meta.');
         await page.getByRole('button', { name: 'Enviar Mensagem' }).click();
         await expect(page.locator('strong', { hasText: /^EV-[a-z0-9]{8}-\d+$/ })).toBeVisible();
-        await page.screenshot({ path: `fotos/${browserName}/suporte-enviado.png`, fullPage: true });
+        await page.screenshot({ path: `fotos/${browserName}/suporte-enviado.png`, animations: 'disabled', fullPage: true });
     });
 
     test('Sair funciona na tela de confirmar senha', async ({ page }) => {
@@ -446,8 +446,8 @@ test('administrador: menu do celular e paginação dos chamados', async ({ page,
     await expect(page.getByRole('link', { name: /EV-teste-/ }).first()).toBeVisible();
 
     await page.getByRole('button', { name: 'Abrir menu' }).click();
-    await expect(page.getByRole('link', { name: 'Denúncias' })).toBeVisible();
-    await page.screenshot({ path: `fotos/${browserName}/menu-admin.png` });
+    await expect(page.getByRole('link', { name: 'Denúncias' })).toBeInViewport({ ratio: 1 });
+    await page.screenshot({ path: `fotos/${browserName}/menu-admin.png`, animations: 'disabled' });
     await page.keyboard.press('Escape');
     await expect(page.getByRole('link', { name: 'Denúncias' })).toBeHidden();
 });
