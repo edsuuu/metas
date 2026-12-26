@@ -47,6 +47,7 @@
                             class="w-full pl-11 pr-4 h-12 rounded-2xl bg-gray-50 border-transparent focus:border-primary focus:ring-primary text-sm transition-all"
                             placeholder="••••••••" required autofocus>
                     </div>
+                    <p class="text-gray-600 text-sm mt-1">Mínimo de 8 caracteres, com letra maiúscula, minúscula, número e símbolo.</p>
                     @error('password')
                         <span class="text-red-500 text-xs mt-1">{{ $message }}</span>
                     @enderror

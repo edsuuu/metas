@@ -114,6 +114,9 @@
                                     <x-text-input wire:model="password" id="password" type="password" class="pl-11"
                                         placeholder="••••••••" />
                                 </div>
+                                @if (!$isLogin)
+                                    <p class="text-gray-600 text-sm mt-1">Mínimo de 8 caracteres, com letra maiúscula, minúscula, número e símbolo.</p>
+                                @endif
                                 @error('password')
                                     <span class="text-red-500 text-xs mt-1">{{ $message }}</span>
                                 @enderror
