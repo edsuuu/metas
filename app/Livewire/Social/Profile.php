@@ -118,12 +118,13 @@ class Profile extends Component
         ]);
 
         try {
-            if ($this->profileUser->avatar) {
-                $fileService->delete($this->profileUser->avatar);
+            $previousAvatar = $this->profileUser->avatar;
+            $fileService->upload($this->avatar, $this->profileUser, 'avatars');
+
+            if ($previousAvatar) {
+                $fileService->delete($previousAvatar);
             }
 
-            $fileService->upload($this->avatar, $this->profileUser, 'avatars');
-            
             $this->dispatch('toast', message: 'Avatar atualizado!', type: 'success');
             $this->loadUser();
         } catch (\Exception $e) {

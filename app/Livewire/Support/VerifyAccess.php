@@ -50,8 +50,14 @@ class VerifyAccess extends Component
             return;
         }
 
+        if (now()->timestamp > (int) session('support_code_expires_at')) {
+            $this->addError('code', 'Código expirado. Peça outro.');
+
+            return;
+        }
+
         RateLimiter::clear($throttleKey);
-        session()->forget(['support_access_code', 'support_pending_email']);
+        session()->forget(['support_access_code', 'support_code_expires_at', 'support_pending_email']);
         session(['support_email' => $email, 'support_verified' => true]);
 
         $this->redirect(route('support.my-tickets'), navigate: true);

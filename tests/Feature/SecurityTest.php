@@ -13,6 +13,7 @@ use App\Livewire\Social\Profile;
 use App\Livewire\Support\MyTickets;
 use App\Livewire\Support\TicketDetails;
 use App\Livewire\Support\VerifyAccess;
+use App\Models\File;
 use App\Models\Friendship;
 use App\Models\SocialPost;
 use App\Models\SupportTicket;
@@ -147,6 +148,35 @@ final class SecurityTest extends TestCase
         $this->assertNull(session('support_access_code'));
     }
 
+    public function test_support_code_expires_after_fifteen_minutes(): void
+    {
+        Mail::fake();
+        Livewire::test(MyTickets::class)->set('requestedEmail', 'visitante@example.test')->call('requestAccess');
+        $code = (string) session('support_access_code');
+
+        $this->travel(16)->minutes();
+
+        Livewire::test(VerifyAccess::class)->set('code', $code)->call('submit')
+            ->assertHasErrors('code')->assertSee('Código expirado')->assertNoRedirect();
+        $this->assertNull(session('support_verified'));
+    }
+
+    public function test_failed_upload_keeps_the_previous_avatar(): void
+    {
+        Storage::fake(config('filesystems.default'));
+        $user = User::factory()->create();
+        $page = Livewire::actingAs($user)->test(Profile::class, ['identifier' => $user->nickname]);
+        $page->set('avatar', UploadedFile::fake()->image('first.png'));
+        $previous = $user->fresh()->avatar;
+        $this->assertNotNull($previous);
+
+        File::creating(fn () => throw new \RuntimeException('disco cheio'));
+        $page->set('avatar', UploadedFile::fake()->image('second.png'));
+
+        $this->assertTrue($previous->is($user->fresh()->avatar));
+        Storage::disk($previous->disk)->assertExists($previous->path);
+    }
+
     public function test_account_with_unconfirmed_email_opens_its_tickets_only_with_the_code(): void
     {
         Mail::fake();
@@ -192,7 +222,7 @@ final class SecurityTest extends TestCase
 
     public function test_sixth_support_code_attempt_is_blocked_even_when_right(): void
     {
-        session(['support_pending_email' => 'visitante@example.test', 'support_access_code' => '123456']);
+        session(['support_pending_email' => 'visitante@example.test', 'support_access_code' => '123456', 'support_code_expires_at' => now()->addMinutes(15)->timestamp]);
         $page = Livewire::test(VerifyAccess::class);
 
         for ($attempt = 1; $attempt <= 5; $attempt++) {
@@ -475,7 +505,7 @@ final class SecurityTest extends TestCase
 
     public function test_file_is_streamed_with_private_cache_and_without_the_uploaded_name(): void
     {
-        Storage::fake('local');
+        Storage::fake(config('filesystems.default'));
         Storage::disk('local')->put('uploads/foto.png', 'conteudo');
         $user = User::factory()->create();
         $file = $user->avatar()->create([

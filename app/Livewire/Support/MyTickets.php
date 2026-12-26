@@ -62,7 +62,11 @@ class MyTickets extends Component
             $code = random_int(100000, 999999);
 
             session()->forget(['support_email', 'support_verified']);
-            session(['support_access_code' => $code, 'support_pending_email' => $this->requestedEmail]);
+            session([
+                'support_access_code' => $code,
+                'support_code_expires_at' => now()->addMinutes(15)->timestamp,
+                'support_pending_email' => $this->requestedEmail,
+            ]);
 
             Mail::send('emails.support.access-code', ['code' => $code], function ($message) {
                 $message->to($this->requestedEmail)->subject('Código de acesso aos seus chamados - Everest');
