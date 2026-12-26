@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Social;
 
+use App\Livewire\Social\Concerns\ManagesPosts;
 use App\Models\User;
 use App\Models\SocialPost;
 use App\Models\Friendship;
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\Log;
 
 class Profile extends Component
 {
+    use ManagesPosts;
     use WithFileUploads;
 
     public ?string $identifier = null;
@@ -24,18 +26,6 @@ class Profile extends Component
 
     // Post interaction states
     public array $commentContent = [];
-    public ?int $fullscreenPostId = null;
-    public ?string $fullscreenImageUrl = null;
-
-    // Modals
-    public ?int $reportingPostId = null;
-    public string $reportReason = '';
-    public string $reportDetails = '';
-    
-    public ?int $editingPostId = null;
-    public string $editContent = '';
-    
-    public ?int $deletingPostId = null;
 
     public function mount(?string $identifier = null): void
     {
@@ -64,11 +54,6 @@ class Profile extends Component
         if (!$this->profileUser) {
             abort(404);
         }
-    }
-
-    public function toggleLike(int $postId, SocialService $socialService): void
-    {
-        $socialService->toggleLike($postId);
     }
 
     protected function rules(): array
@@ -108,8 +93,6 @@ class Profile extends Component
         unset($this->commentContent[$postId]);
         $this->dispatch('toast', message: 'Comentário adicionado!', type: 'success');
     }
-
-
 
     public function toggleFollow(SocialService $socialService): void
     {
@@ -155,57 +138,6 @@ class Profile extends Component
             Log::error('Erro ao atualizar avatar no Livewire: ' . $e->getMessage());
             $this->dispatch('toast', message: 'Erro ao atualizar avatar.', type: 'error');
         }
-    }
-
-    public function reportPost(SocialService $socialService): void
-    {
-        $this->validate([
-            'reportReason' => 'required|string',
-        ]);
-
-        if ($socialService->reportPost($this->reportingPostId, $this->reportReason, $this->reportDetails)) {
-            $this->dispatch('toast', message: 'Denúncia enviada!', type: 'success');
-        } else {
-            $this->dispatch('toast', message: 'Erro ao enviar denúncia.', type: 'error');
-        }
-
-        $this->reportingPostId = null;
-        $this->reset(['reportReason', 'reportDetails']);
-    }
-
-    public function deletePost(SocialService $socialService): void
-    {
-        if (!$this->deletingPostId) return;
-
-        if ($socialService->deletePost($this->deletingPostId)) {
-            $this->dispatch('toast', message: 'Post excluído!', type: 'success');
-        } else {
-            $this->dispatch('toast', message: 'Erro ao excluir post.', type: 'error');
-        }
-
-        $this->deletingPostId = null;
-    }
-
-    public function updatePost(SocialService $socialService): void
-    {
-        $this->validate([
-            'editContent' => 'required|string|max:1000',
-        ]);
-
-        if ($socialService->editPost($this->editingPostId, $this->editContent)) {
-            $this->dispatch('toast', message: 'Post atualizado!', type: 'success');
-        } else {
-            $this->dispatch('toast', message: 'Erro ao atualizar post.', type: 'error');
-        }
-
-        $this->editingPostId = null;
-        $this->reset('editContent');
-    }
-
-    public function hidePost(int $postId, SocialService $socialService): void
-    {
-        $socialService->hidePost($postId);
-        $this->dispatch('toast', message: 'Post ocultado!', type: 'success');
     }
 
     public function render(SocialService $socialService, StreakService $streakService, ExperienceService $experienceService): \Illuminate\View\View
@@ -262,6 +194,7 @@ class Profile extends Component
         return view('livewire.social.profile', [
             'isOwnProfile' => $isOwnProfile,
             'posts' => $posts,
+            'fullscreenPost' => $posts->firstWhere('id', $this->fullscreenPostId),
             'streak' => $streak,
             'xpInfo' => $xpInfo,
             'isFollowing' => $isFollowing,

@@ -101,7 +101,7 @@
 
             <div class="space-y-6">
                 @forelse ($posts as $post)
-                    <article
+                    <article wire:key="post-{{ $post->id }}" x-data="{ commentsOpen: true }"
                         class="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm transition-all hover:shadow-md">
                         <div class="p-4 flex items-center justify-between">
                             <div class="flex items-center gap-3">
@@ -135,11 +135,11 @@
                                         @if ($post->user_id == Auth::id())
                                             @if (!($post->type === 'goal_completed' || $post->type === 'streak_maintained'))
                                                 <button
-                                                    wire:click="$set('editingPostId', {{ $post->id }}); $set('editContent', '{{ addslashes($post->content) }}')"
+                                                    wire:click="startEditing({{ $post->id }})"
                                                     class="block w-full px-4 py-2 text-start text-sm font-bold text-gray-700 hover:bg-gray-100">
                                                     Editar
                                                 </button>
-                                                <button wire:click="$set('deletingPostId', {{ $post->id }})"
+                                                <button wire:click="confirmDelete({{ $post->id }})"
                                                     class="block w-full px-4 py-2 text-start text-sm font-bold text-red-600 hover:bg-gray-100">
                                                     Excluir
                                                 </button>
@@ -149,12 +149,12 @@
                                                 class="block w-full px-4 py-2 text-start text-sm font-bold text-gray-700 hover:bg-gray-100">
                                                 Ocultar da Timeline
                                             </button>
-                                            <button wire:click="$set('reportingPostId', {{ $post->id }})"
+                                            <button wire:click="startReport({{ $post->id }})"
                                                 class="block w-full px-4 py-2 text-start text-sm font-bold text-orange-600 hover:bg-gray-100">
                                                 Denunciar Postagem
                                             </button>
                                             @if ($isAdmin)
-                                                <button wire:click="$set('deletingPostId', {{ $post->id }})"
+                                                <button wire:click="confirmDelete({{ $post->id }})"
                                                     class="block w-full px-4 py-2 text-start text-sm font-bold text-red-600 border-t border-gray-100">
                                                     Excluir (Staff)
                                                 </button>
@@ -178,9 +178,11 @@
 
                         @if ($post->files->isNotEmpty())
                             <div class="mt-3 aspect-video bg-gray-100 overflow-hidden border-y border-gray-50">
-                                <img src="{{ route('files.show', $post->files->first()->uuid) }}" alt="Post Content"
-                                    class="w-full h-full object-cover cursor-pointer hover:scale-[1.02] transition-transform"
-                                    wire:click="$set('fullscreenImageUrl', '{{ route('files.show', $post->files->first()->uuid) }}'); $set('fullscreenPostId', {{ $post->id }})" />
+                                <button type="button" wire:click="openImage({{ $post->id }})"
+                                    class="block w-full h-full" aria-label="Abrir foto da postagem">
+                                    <img src="{{ route('files.show', $post->files->first()->uuid) }}" alt=""
+                                        class="w-full h-full object-cover hover:opacity-95 transition-opacity" />
+                                </button>
                             </div>
                         @endif
 
@@ -192,7 +194,8 @@
                                         style="font-size: 12px !important;">favorite</span>
                                     <span class="text-sm">{{ $post->likes_count ?: 0 }}</span>
                                 </button>
-                                <button wire:click="toggleComments({{ $post->id }})"
+                                <button type="button" x-on:click="commentsOpen = !commentsOpen"
+                                    :aria-expanded="commentsOpen" aria-label="{{ $post->comments_count }} comentários, mostrar ou esconder"
                                     class="flex items-center gap-1.5 text-gray-500 hover:text-primary transition-colors font-bold">
                                     <span class="material-symbols-outlined"
                                         style="font-size: 12px !important;">chat_bubble</span>
@@ -200,7 +203,7 @@
                                 </button>
                             </div>
 
-                            <div class="space-y-4 pt-4 mt-4 border-t border-gray-100">
+                            <div x-show="commentsOpen" class="space-y-4 pt-4 mt-4 border-t border-gray-100">
                                 @if ($post->comments_count > 0)
                                     <div class="space-y-3 mb-4">
                                         @foreach ($post->comments as $comment)
@@ -261,229 +264,37 @@
                 @endforelse
             </div>
 
-            {{-- Lateral Column --}}
-            <aside class="lg:col-span-4 space-y-6 order-1 lg:order-2">
-                <section
-                    class="bg-gradient-to-br from-gray-900 to-black rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
-                    <div class="relative z-10">
-                        <div class="flex items-center gap-2 mb-4">
-                            <span class="material-symbols-outlined text-orange-500 fill-1">local_fire_department</span>
-                            <span class="text-[10px] font-black uppercase tracking-widest text-gray-400">Ritmo
-                                Atual</span>
-                        </div>
-                        <div class="flex items-baseline gap-1">
-                            <span class="text-4xl font-black">{{ $streak }}</span>
-                            <span class="text-xs font-bold text-gray-400 uppercase">
-                                {{ $streak <= 1 ? 'Dia' : 'Dias' }} de Ofensiva
-                            </span>
-                        </div>
-                        <div class="mt-4 h-1 w-full bg-white/10 rounded-full overflow-hidden">
-                            <div class="bg-orange-500 h-full transition-all duration-1000"
-                                style="width: {{ min(($streak / 30) * 100, 100) }}%"></div>
-                        </div>
-                        <p class="text-[10px] mt-2 text-gray-500 font-bold uppercase tracking-tight">Mantenha a chama
-                            acesa!
-                        </p>
-                    </div>
-                    <div class="absolute top-0 right-0 -mr-8 -mt-8 size-32 bg-orange-500/10 blur-[60px] rounded-full">
-                    </div>
-                </section>
-            </aside>
         </div>
 
-        {{-- Modais --}}
-        <x-modal :show="$fullscreenImageUrl !== null" maxWidth="4xl" wire:model="fullscreenImageUrl">
-            <div class="p-2 bg-black/5 flex justify-center">
-                <img src="{{ $fullscreenImageUrl }}" alt="Fullscreen"
-                    class="max-w-full max-h-[85vh] w-auto h-auto mx-auto object-contain rounded-xl" />
-            </div>
-        </x-modal>
-
-        <x-modal :show="$reportingPostId !== null" wire:model="reportingPostId">
-            <form wire:submit.prevent="reportPost" class="p-6">
-                <h2 class="text-lg font-black mb-4 uppercase tracking-tighter">Denunciar Postagem</h2>
-                <div class="space-y-4">
-                    <div>
-                        <x-input-label value="Motivo Principal" />
-                        <select wire:model="reportReason"
-                            class="w-full mt-1 border-gray-100 focus:border-primary focus:ring-primary rounded-xl shadow-inner font-bold text-sm"
-                            required>
-                            <option value="">Selecione...</option>
-                            <option value="spam">Spam / Propaganda</option>
-                            <option value="harassment">Assédio / Ofensa</option>
-                            <option value="inappropriate">Inadequado</option>
-                            <option value="hate_speech">Discurso de Ódio</option>
-                            <option value="other">Outro</option>
-                        </select>
+        {{-- Lateral Column --}}
+        <aside class="lg:col-span-4 space-y-6 order-1 lg:order-2">
+            <section
+                class="bg-gradient-to-br from-gray-900 to-black rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+                <div class="relative z-10">
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="material-symbols-outlined text-orange-500 fill-1">local_fire_department</span>
+                        <span class="text-[10px] font-black uppercase tracking-widest text-gray-400">Ritmo
+                            Atual</span>
                     </div>
-                    <div>
-                        <x-input-label value="O que aconteceu? (opcional)" />
-                        <textarea wire:model="reportDetails"
-                            class="w-full mt-1 border-gray-100 focus:border-primary focus:ring-primary rounded-xl shadow-inner text-sm font-medium"
-                            rows="3"></textarea>
+                    <div class="flex items-baseline gap-1">
+                        <span class="text-4xl font-black">{{ $streak }}</span>
+                        <span class="text-xs font-bold text-gray-400 uppercase">
+                            {{ $streak <= 1 ? 'Dia' : 'Dias' }} de Ofensiva
+                        </span>
                     </div>
-                </div>
-                <div class="mt-6 flex justify-end gap-3">
-                    <x-secondary-button wire:click="$set('reportingPostId', null)">Cancelar</x-secondary-button>
-                    <x-primary-button>Enviar Agora</x-primary-button>
-                </div>
-            </form>
-        </x-modal>
-
-        <x-modal :show="$editingPostId !== null" wire:model="editingPostId">
-            <form wire:submit.prevent="updatePost" class="p-6">
-                <h2 class="text-lg font-black mb-4 uppercase tracking-tighter">Ajustar Conquista</h2>
-                <div class="space-y-4">
-                    <div>
-                        <x-input-label value="Texto da Postagem" />
-                        <textarea wire:model="editContent"
-                            class="w-full mt-1 border-gray-100 focus:border-primary focus:ring-primary rounded-xl shadow-inner font-bold text-sm"
-                            rows="4" required></textarea>
+                    <div class="mt-4 h-1 w-full bg-white/10 rounded-full overflow-hidden">
+                        <div class="bg-orange-500 h-full transition-all duration-1000"
+                            style="width: {{ min(($streak / 30) * 100, 100) }}%"></div>
                     </div>
+                    <p class="text-[10px] mt-2 text-gray-500 font-bold uppercase tracking-tight">Mantenha a chama
+                        acesa!
+                    </p>
                 </div>
-                <div class="mt-6 flex justify-end gap-3">
-                    <x-secondary-button wire:click="$set('editingPostId', null)">Voltar</x-secondary-button>
-                    <x-primary-button>Atualizar</x-primary-button>
+                <div class="absolute top-0 right-0 -mr-8 -mt-8 size-32 bg-orange-500/10 blur-[60px] rounded-full">
                 </div>
-            </form>
-        </x-modal>
+            </section>
+        </aside>
+    </div>
 
-        <x-modal :show="$deletingPostId !== null" wire:model="deletingPostId">
-            <div class="p-6 text-center">
-                <h2 class="text-xl font-black mb-2 uppercase tracking-tighter">Remover do Everest?</h2>
-                <p class="text-gray-500 text-sm font-medium mb-6">Esta conquista será removida permanentemente de sua
-                    trilha.</p>
-                <div class="flex justify-center gap-4">
-                    <x-secondary-button wire:click="$set('deletingPostId', null)">Manter Post</x-secondary-button>
-                    <x-danger-button wire:click="deletePost">Excluir Agora</x-danger-button>
-                </div>
-            </div>
-        </x-modal>
-        {{-- Fullscreen Image Viewer (Facebook Style) --}}
-        @if ($fullscreenImageUrl && $fullscreenPostId)
-            @php $fullscreenPost = $posts->firstWhere('id', $fullscreenPostId); @endphp
-            @if ($fullscreenPost)
-                <div class="fixed inset-0 z-[100] flex bg-black/95 transition-all animate-in fade-in duration-200"
-                    x-data
-                    @keydown.escape.window="$wire.set('fullscreenImageUrl', null); $wire.set('fullscreenPostId', null)">
-
-                    {{-- Left Side: Image Content --}}
-                    <div class="flex-1 relative flex items-center justify-center p-4 md:p-12">
-                        <button wire:click="$set('fullscreenImageUrl', null); $wire.set('fullscreenPostId', null)"
-                            class="absolute top-6 left-6 text-white/70 hover:text-white transition-colors p-2 hover:bg-white/10 rounded-full z-10">
-                            <span class="material-symbols-outlined text-4xl">close</span>
-                        </button>
-
-                        <img src="{{ $fullscreenImageUrl }}"
-                            class="max-w-full max-h-full object-contain shadow-2xl rounded-sm"
-                            alt="Fullscreen image" />
-                    </div>
-
-                    {{-- Right Side: Comments Sidebar --}}
-                    <div
-                        class="w-full md:w-[400px] h-full bg-white flex flex-col shadow-2xl overflow-hidden text-start">
-                        {{-- Header: User Info --}}
-                        <div class="p-4 border-b border-gray-100 flex items-center gap-3">
-                            <div
-                                class="w-10 h-10 rounded-full bg-primary/10 border-2 border-primary/20 flex items-center justify-center overflow-hidden shrink-0">
-                                @if ($fullscreenPost->user->avatar_url)
-                                    <img src="{{ $fullscreenPost->user->avatar_url }}"
-                                        class="w-full h-full object-cover">
-                                @else
-                                    <span
-                                        class="text-primary font-black text-sm uppercase">{{ substr($fullscreenPost->user->name, 0, 2) }}</span>
-                                @endif
-                            </div>
-                            <div class="flex-1 min-w-0">
-                                <h3 class="text-sm font-black text-gray-900 truncate uppercase tracking-tighter">
-                                    {{ $fullscreenPost->user->name }}
-                                </h3>
-                                <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">
-                                    {{ $fullscreenPost->created_at->diffForHumans() }}
-                                </p>
-                            </div>
-                        </div>
-
-                        {{-- Scrollable Content: Post & Comments --}}
-                        <div class="flex-1 overflow-y-auto p-4 custom-scrollbar">
-                            <div class="mb-6">
-                                <p
-                                    class="text-sm font-medium leading-relaxed text-gray-800 whitespace-pre-wrap italic">
-                                    "{{ $fullscreenPost->content }}"
-                                </p>
-                            </div>
-
-                            {{-- Interaction Stats --}}
-                            <div class="flex items-center justify-between pb-4 border-b border-gray-50 mb-4">
-                                <div class="flex items-center gap-1">
-                                    <span
-                                        class="material-symbols-outlined text-secondary text-sm fill-1">favorite</span>
-                                    <span
-                                        class="text-xs font-black text-gray-900">{{ $fullscreenPost->likes_count ?: 0 }}</span>
-                                </div>
-                                <div class="text-xs font-bold text-gray-400 uppercase tracking-widest">
-                                    {{ $fullscreenPost->comments_count ?: 0 }} incentivos
-                                </div>
-                            </div>
-
-                            {{-- Interaction Buttons --}}
-                            <div class="flex items-center gap-4 mb-6">
-                                <button wire:click="toggleLike({{ $fullscreenPost->id }})"
-                                    class="flex-1 flex items-center justify-center gap-2 py-2 rounded-xl transition-all {{ $fullscreenPost->is_liked ? 'bg-secondary/10 text-secondary' : 'bg-gray-50 text-gray-500 hover:bg-gray-100' }}">
-                                    <span
-                                        class="material-symbols-outlined {{ $fullscreenPost->is_liked ? 'fill-1' : '' }}"
-                                        style="font-size: 16px !important;">favorite</span>
-                                    <span class="text-xs font-black uppercase tracking-widest">Incentivar</span>
-                                </button>
-                            </div>
-
-                            {{-- Comments List --}}
-                            <div class="space-y-4">
-                                @foreach ($fullscreenPost->comments as $comment)
-                                    <div class="flex gap-3 animate-in slide-in-from-bottom-2 duration-300">
-                                        <div
-                                            class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden shrink-0 border border-gray-200">
-                                            @if ($comment->user->avatar_url)
-                                                <img src="{{ $comment->user->avatar_url }}"
-                                                    class="w-full h-full object-cover">
-                                            @else
-                                                <span
-                                                    class="text-gray-400 font-bold text-[10px] uppercase">{{ substr($comment->user->name, 0, 2) }}</span>
-                                            @endif
-                                        </div>
-                                        <div class="flex-1 text-start">
-                                            <div class="bg-gray-50 rounded-2xl px-3 py-2">
-                                                <h4
-                                                    class="text-[10px] font-black text-gray-900 uppercase tracking-tighter">
-                                                    {{ $comment->user->name }}
-                                                </h4>
-                                                <p class="text-xs text-gray-600 font-medium leading-normal">
-                                                    {{ $comment->content }}
-                                                </p>
-                                            </div>
-                                            <span
-                                                class="text-[9px] text-gray-400 font-bold uppercase tracking-widest ml-2 mt-1">
-                                                {{ $comment->created_at->diffForHumans() }}
-                                            </span>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
-
-                        {{-- Footer: Comment Input --}}
-                        <div class="p-4 bg-gray-50/50 border-t border-gray-100 mt-auto">
-                            <form wire:submit.prevent="submitComment({{ $fullscreenPost->id }})" class="relative">
-                                <x-text-input wire:model="commentContent.{{ $fullscreenPost->id }}"
-                                    placeholder="Dê um incentivo..." class="pr-12 !h-11" />
-                                <button type="submit" @disabled(empty($commentContent[$fullscreenPost->id] ?? ''))
-                                    class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full transition-all {{ empty($commentContent[$fullscreenPost->id] ?? '') ? 'text-gray-300' : 'text-primary hover:bg-primary/10' }}">
-                                    <span class="material-symbols-outlined fill-1">send</span>
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            @endif
-        @endif
+    @include('livewire.social.post-modals')
 </main>
