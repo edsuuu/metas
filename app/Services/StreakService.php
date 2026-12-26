@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\Goal;
 use App\Models\Streak;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
@@ -30,16 +32,14 @@ class StreakService
                 'completed_date' => $today,
             ]);
 
+            DB::afterCommit(fn () => $this->forgetCachedGlobalStreak($goal->user_id));
+
             Log::info("Recorded streak for Goal {$goal->id} on {$today}.");
 
             return $streak;
-        } catch (\Illuminate\Database\QueryException $e) {
-            // Unique constraint violation - streak already exists for today
-            if ($e->getCode() === '23000') {
-                Log::info("Streak already exists for Goal {$goal->id} on {$today}. Skipping.");
-                return null;
-            }
-            throw $e; // Re-throw other exceptions
+        } catch (UniqueConstraintViolationException) {
+            Log::info("Streak already exists for Goal {$goal->id} on {$today}. Skipping.");
+            return null;
         }
     }
 
@@ -104,6 +104,19 @@ class StreakService
     }
 
     /**
+     * Ofensiva mostrada no topo de toda página. Vale por 5 minutos ou até mudar.
+     */
+    public function getCachedGlobalStreak(User $user): int
+    {
+        return Cache::remember("global-streak:{$user->id}", now()->addMinutes(5), fn (): int => $this->getGlobalStreak($user));
+    }
+
+    public function forgetCachedGlobalStreak(int $userId): void
+    {
+        Cache::forget("global-streak:{$userId}");
+    }
+
+    /**
      * Get number of streaks completed today.
      */
     public function getTodayCompletions(User $user): int
@@ -111,7 +124,7 @@ class StreakService
         return Streak::whereHas('goal', function ($query) use ($user) {
             $query->where('user_id', $user->id);
         })
-        ->whereDate('created_at', Carbon::today())
+        ->where('completed_date', Carbon::today()->toDateString())
         ->count();
     }
 }

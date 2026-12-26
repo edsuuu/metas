@@ -23,7 +23,7 @@ class Logout extends Component
     public function render()
     {
         return <<<'HTML'
-            <button wire:click="logout" class="{{ $class ?? '' }}">
+            <button type="button" wire:click="logout" class="{{ $class ?? '' }}">
                 {{ $label ?? __('Sair') }}
             </button>
         HTML;

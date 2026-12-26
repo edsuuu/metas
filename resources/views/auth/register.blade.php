@@ -1,3 +1,4 @@
-<x-guest-layout>
+<x-auth-layout>
+    <x-slot:title>Criar conta</x-slot:title>
     <livewire:auth.login-register />
-</x-guest-layout>
+</x-auth-layout>

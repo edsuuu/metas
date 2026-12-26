@@ -2,13 +2,14 @@
 
 namespace App\Livewire\Social;
 
+use App\Livewire\Social\Concerns\ManagesPosts;
 use App\Models\User;
-use App\Models\SocialPost;
 use App\Models\Friendship;
 use App\Services\ExperienceService;
 use App\Services\SocialService;
 use App\Services\StreakService;
 use App\Services\FileService;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Auth;
@@ -16,26 +17,15 @@ use Illuminate\Support\Facades\Log;
 
 class Profile extends Component
 {
+    use ManagesPosts;
     use WithFileUploads;
 
     public ?string $identifier = null;
     public ?User $profileUser = null;
     public $avatar;
 
-    // Post interaction states
-    public array $commentContent = [];
-    public ?int $fullscreenPostId = null;
-    public ?string $fullscreenImageUrl = null;
-
-    // Modals
-    public ?int $reportingPostId = null;
-    public string $reportReason = '';
-    public string $reportDetails = '';
-    
-    public ?int $editingPostId = null;
-    public string $editContent = '';
-    
-    public ?int $deletingPostId = null;
+    #[Locked]
+    public int $perPage = 10;
 
     public function mount(?string $identifier = null): void
     {
@@ -45,11 +35,7 @@ class Profile extends Component
 
     public function loadUser(): void
     {
-        $query = User::query()
-            ->with(['experiences', 'goals.microTasks'])
-            ->withCount(['goals' => function($q) {
-                $q->where('status', 'completed');
-            }]);
+        $query = User::query();
 
         if (is_numeric($this->identifier)) {
             $this->profileUser = $query->find($this->identifier);
@@ -64,11 +50,6 @@ class Profile extends Component
         if (!$this->profileUser) {
             abort(404);
         }
-    }
-
-    public function toggleLike(int $postId, SocialService $socialService): void
-    {
-        $socialService->toggleLike($postId);
     }
 
     protected function rules(): array
@@ -98,18 +79,10 @@ class Profile extends Component
         ];
     }
 
-    public function submitComment(int $postId, SocialService $socialService): void
+    public function loadMore(): void
     {
-        if (empty($this->commentContent[$postId] ?? '')) return;
-
-        $content = $this->commentContent[$postId];
-        $socialService->addComment($postId, $content);
-
-        unset($this->commentContent[$postId]);
-        $this->dispatch('toast', message: 'Comentário adicionado!', type: 'success');
+        $this->perPage += 10;
     }
-
-
 
     public function toggleFollow(SocialService $socialService): void
     {
@@ -138,74 +111,26 @@ class Profile extends Component
 
     public function updatedAvatar(FileService $fileService): void
     {
+        abort_if($this->profileUser->id !== Auth::id(), 403);
+
         $this->validate([
             'avatar' => 'image|max:2048', // 2MB
         ]);
 
         try {
-            if ($this->profileUser->avatar) {
-                $fileService->delete($this->profileUser->avatar);
+            $previousAvatar = $this->profileUser->avatar;
+            $fileService->upload($this->avatar, $this->profileUser, 'avatars');
+
+            if ($previousAvatar) {
+                $fileService->delete($previousAvatar);
             }
 
-            $fileService->upload($this->avatar, $this->profileUser, 'avatars');
-            
             $this->dispatch('toast', message: 'Avatar atualizado!', type: 'success');
             $this->loadUser();
         } catch (\Exception $e) {
             Log::error('Erro ao atualizar avatar no Livewire: ' . $e->getMessage());
             $this->dispatch('toast', message: 'Erro ao atualizar avatar.', type: 'error');
         }
-    }
-
-    public function reportPost(SocialService $socialService): void
-    {
-        $this->validate([
-            'reportReason' => 'required|string',
-        ]);
-
-        if ($socialService->reportPost($this->reportingPostId, $this->reportReason, $this->reportDetails)) {
-            $this->dispatch('toast', message: 'Denúncia enviada!', type: 'success');
-        } else {
-            $this->dispatch('toast', message: 'Erro ao enviar denúncia.', type: 'error');
-        }
-
-        $this->reportingPostId = null;
-        $this->reset(['reportReason', 'reportDetails']);
-    }
-
-    public function deletePost(SocialService $socialService): void
-    {
-        if (!$this->deletingPostId) return;
-
-        if ($socialService->deletePost($this->deletingPostId)) {
-            $this->dispatch('toast', message: 'Post excluído!', type: 'success');
-        } else {
-            $this->dispatch('toast', message: 'Erro ao excluir post.', type: 'error');
-        }
-
-        $this->deletingPostId = null;
-    }
-
-    public function updatePost(SocialService $socialService): void
-    {
-        $this->validate([
-            'editContent' => 'required|string|max:1000',
-        ]);
-
-        if ($socialService->editPost($this->editingPostId, $this->editContent)) {
-            $this->dispatch('toast', message: 'Post atualizado!', type: 'success');
-        } else {
-            $this->dispatch('toast', message: 'Erro ao atualizar post.', type: 'error');
-        }
-
-        $this->editingPostId = null;
-        $this->reset('editContent');
-    }
-
-    public function hidePost(int $postId, SocialService $socialService): void
-    {
-        $socialService->hidePost($postId);
-        $this->dispatch('toast', message: 'Post ocultado!', type: 'success');
     }
 
     public function render(SocialService $socialService, StreakService $streakService, ExperienceService $experienceService): \Illuminate\View\View
@@ -249,25 +174,20 @@ class Profile extends Component
             ->exists();
 
         // Posts
-        $posts = SocialPost::query()
-            ->with(['user', 'files', 'comments.user'])
-            ->withCount(['likes', 'comments'])
-            ->withExists(['likes as is_liked' => function($q) use ($userId) {
-                $q->where('user_id', $userId);
-            }])
-            ->where('user_id', $this->profileUser->id)
-            ->latest()
-            ->get();
+        $posts = $socialService->getPostsOf($this->profileUser->id, $this->perPage);
 
         return view('livewire.social.profile', [
             'isOwnProfile' => $isOwnProfile,
+            'canInteract' => $socialService->canInteractWithPostsOf($this->profileUser->id),
             'posts' => $posts,
+            'fullscreenPost' => $posts->firstWhere('id', $this->fullscreenPostId),
             'streak' => $streak,
             'xpInfo' => $xpInfo,
             'isFollowing' => $isFollowing,
             'stats' => [
                 'following' => $socialService->getFollowingCount($this->profileUser->id),
                 'followers' => $socialService->getFollowersCount($this->profileUser->id),
+                'completedGoals' => $this->profileUser->goals()->where('status', 'completed')->count(),
             ],
             'isAdmin' => Auth::user()->hasAnyRole(['Administrador', 'Suporte']),
         ]);

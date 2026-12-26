@@ -37,7 +37,7 @@ class TicketDetails extends Component
         $this->ticket = SupportTicket::where('protocol', $protocol)->firstOrFail();
 
         // Verificação de segurança: ticket pertence ao email verificado
-        if ($this->ticket->email !== session('support_email')) {
+        if (!$this->ticket->belongsToEmail((string) session('support_email'))) {
             abort(403);
         }
     }
@@ -140,7 +140,7 @@ class TicketDetails extends Component
                     'is_admin' => $reply->is_admin,
                     'sender_name' => $reply->is_admin ? 'Suporte' : 'Você',
                     'created_at_time' => $reply->created_at->format('H:i'),
-                    'attachment' => $reply->file ? asset('storage/' . $reply->file->path) : null,
+                    'attachment' => $reply->file ? route('files.show', $reply->file->uuid) : null,
                 ]);
             }
         }

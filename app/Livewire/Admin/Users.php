@@ -25,6 +25,7 @@ class Users extends Component
     public function render(): View
     {
         $users = User::query()
+            ->with(['avatar', 'roles'])
             ->withCount('goals')
             ->when($this->search, function ($query, $search) {
                 $query->where('name', 'like', "%{$search}%")

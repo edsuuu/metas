@@ -2,37 +2,43 @@
     show: false,
     message: '',
     type: 'success',
+    timer: null,
     colors: {
-        success: 'bg-green-500 text-white',
-        error: 'bg-red-500 text-white',
-        warning: 'bg-orange-500 text-white',
-        info: 'bg-blue-500 text-white'
+        success: 'bg-ink',
+        error: 'bg-danger',
+        warning: 'bg-streak',
+        info: 'bg-ink'
     },
     icons: {
         success: 'check_circle',
         error: 'error',
         warning: 'warning',
         info: 'info'
+    },
+    notify(toast) {
+        this.message = toast.message;
+        this.type = this.colors[toast.type] ? toast.type : 'success';
+        this.show = true;
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => this.show = false, 5000);
+    },
+    {{-- Apaga o atributo para o aviso não voltar quando o navegador volta a página. --}}
+    notifyFromSession() {
+        if (!this.$el.dataset.toast) return;
+        this.notify(JSON.parse(this.$el.dataset.toast));
+        delete this.$el.dataset.toast;
     }
-}" x-init="$watch('show', value => {
-    if (value) {
-        setTimeout(() => show = false, 3000)
-    }
-})"
-    x-on:success.window="message = $event.detail[0].message; type = 'success'; show = true"
-    x-on:error.window="message = $event.detail[0].message; type = 'error'; show = true"
-    x-on:show-toast.window="message = $event.detail.message; type = $event.detail.type || 'success'; show = true"
-    class="fixed bottom-4 right-4 z-[100] max-w-sm w-full" x-show="show"
-    x-transition:enter="transition ease-out duration-300 transform"
-    x-transition:enter-start="translate-y-2 opacity-0 sm:translate-y-0 sm:translate-x-2"
-    x-transition:enter-end="translate-y-0 opacity-100 sm:translate-x-0"
-    x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100"
-    x-transition:leave-end="opacity-0" style="display: none;">
-    <div :class="`rounded-xl shadow-lg p-4 flex items-center gap-3 ${colors[type]}`">
-        <span class="material-symbols-outlined" x-text="icons[type]"></span>
-        <p class="font-bold text-sm" x-text="message"></p>
-        <button x-on:click="show = false" class="ml-auto hover:bg-white/20 rounded-full p-1 transition-colors">
-            <span class="material-symbols-outlined text-sm">close</span>
+}" x-init="notifyFromSession()" x-on:toast.window="notify($event.detail)"
+    @if (session('toast')) data-toast="{{ json_encode(session('toast'), JSON_THROW_ON_ERROR) }}" @endif
+    role="status" class="on-ink pointer-events-none fixed inset-x-4 bottom-20 z-[110] sm:left-auto sm:w-96 md:bottom-4">
+    <div x-show="show" :class="colors[type]"
+        class="pointer-events-auto flex items-center gap-3 rounded-xl py-2 pr-2 pl-4 text-white shadow-lg"
+        x-transition.opacity.duration.150ms style="display: none;">
+        <span class="icon" aria-hidden="true" x-text="icons[type]"></span>
+        <p class="flex-1 text-base font-bold" x-text="message"></p>
+        <button type="button" x-on:click="show = false" aria-label="Fechar aviso"
+            class="btn btn-icon hover:bg-white/20">
+            <span class="icon" aria-hidden="true">close</span>
         </button>
     </div>
 </div>

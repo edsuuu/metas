@@ -60,11 +60,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 });
 
-Route::prefix('perfil')->name('profile.')->group(function () {
+Route::prefix('perfil')->name('profile.')->middleware('auth')->group(function () {
     Route::view('/', 'everest.profile.edit')->name('edit');
 });
 
-Route::prefix('admin')->name('admin.')->middleware(['audit.admin', 'role_or_permission:Administrador|Suporte'])->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'audit.admin', 'role_or_permission:Administrador|Suporte'])->group(function () {
     Route::view('/', 'everest.admin.dashboard')->name('dashboard');
     Route::view('/usuarios', 'everest.admin.users.index')->name('users.index');
 

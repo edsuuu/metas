@@ -1,323 +1,136 @@
-<div class="max-w-[1200px] mx-auto px-4 md:px-10 py-12">
-    <div class="mb-8">
-        <a href="{{ route('goals.index') }}"
-            class="text-gray-500 hover:text-primary transition-colors flex items-center gap-2 text-sm font-bold"
-            wire:navigate>
-            <span class="material-symbols-outlined text-lg">arrow_back</span>
-            Voltar para minhas metas
-        </a>
-    </div>
+<div>
+    <a href="{{ route('goals.index') }}" class="btn btn-quiet mb-4 -ml-3" wire:navigate>
+        <span class="icon" aria-hidden="true">arrow_back</span>
+        Minhas metas
+    </a>
 
-    @php
-        $styles = [
-            'saude' => [
-                'icon' => 'fitness_center',
-                'color' => 'text-green-500',
-                'bg' => 'bg-green-100',
-                'bar' => 'bg-green-500',
-            ],
-            'financeiro' => [
-                'icon' => 'payments',
-                'color' => 'text-blue-500',
-                'bg' => 'bg-blue-100',
-                'bar' => 'bg-blue-500',
-            ],
-            'carreira' => [
-                'icon' => 'rocket_launch',
-                'color' => 'text-purple-500',
-                'bg' => 'bg-purple-100',
-                'bar' => 'bg-purple-500',
-            ],
-            'pessoal' => [
-                'icon' => 'psychology',
-                'color' => 'text-orange-500',
-                'bg' => 'bg-orange-100',
-                'bar' => 'bg-orange-500',
-            ],
-        ][$goal->category] ?? [
-            'icon' => 'flag',
-            'color' => 'text-primary',
-            'bg' => 'bg-primary/10',
-            'bar' => 'bg-primary',
-        ];
-
-        $totalTasks = $goal->microTasks->count();
-        $completedTasks = $goal->microTasks->where('is_completed', true)->count();
-        $progress = $totalTasks > 0 ? (int) round(($completedTasks / $totalTasks) * 100) : 0;
-    @endphp
-
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <!-- Main Content -->
-        <div class="lg:col-span-2 space-y-8">
-            <div class="bg-white rounded-3xl p-8 border border-[#dbe6e1] shadow-sm relative overflow-hidden">
-                <div class="flex items-center gap-6 mb-8 relative z-10">
-                    <div
-                        class="size-16 rounded-2xl {{ $styles['bg'] }} flex items-center justify-center {{ $styles['color'] }} shadow-lg shadow-black/5">
-                        <span class="material-symbols-outlined !text-[32px]">{{ $styles['icon'] }}</span>
-                    </div>
-                    <div>
-                        <h1 class="text-3xl font-black text-[#111815] capitalize leading-tight">{{ $goal->title }}</h1>
-                        <div class="flex items-center gap-3 mt-1">
-                            <span
-                                class="text-xs font-bold uppercase tracking-widest {{ $styles['color'] }}">{{ $goal->category }}</span>
-                            <span class="size-1 bg-gray-300 rounded-full"></span>
-                            <span
-                                class="text-xs font-bold text-gray-400 uppercase tracking-widest">{{ $goal->status === 'active' ? 'Ativa' : $goal->status }}</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10">
+    <section class="contours on-ink rounded-xl bg-ink text-white">
+        <div class="flex flex-col gap-6 p-5 sm:p-8 md:flex-row md:items-start md:justify-between lg:p-10">
+            <div class="min-w-0">
+                <h1 class="page-title">{{ $goal->title }}</h1>
+                <p class="mt-3 flex flex-wrap items-center gap-2">
+                    <span class="tag {{ $goal->styles['bg'] }} {{ $goal->styles['color'] }}">
+                        <span class="icon text-base" aria-hidden="true">{{ $goal->styles['icon'] }}</span>
+                        {{ $goal->styles['label'] }}
+                    </span>
+                    <span class="tag bg-white/15">{{ $goal->status_label }}</span>
                     @if ($goal->deadline)
-                        <div class="p-4 bg-gray-50 rounded-2xl border border-gray-100">
-                            <p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1">Prazo Final</p>
-                            <div class="flex items-center gap-2">
-                                <span class="material-symbols-outlined text-primary">calendar_today</span>
-                                <span
-                                    class="text-sm font-bold text-[#111815]">{{ $goal->deadline->format('d/m/Y') }}</span>
-                            </div>
-                        </div>
+                        <span class="tag bg-white/15">Prazo: {{ $goal->deadline->format('d/m/Y') }}</span>
                     @endif
-                    @if ($goal->target_value)
-                        <div class="p-4 bg-blue-50/50 rounded-2xl border border-blue-100">
-                            <p class="text-[10px] text-blue-400 font-bold uppercase tracking-wider mb-1">Valor Alvo</p>
-                            <div class="flex items-center gap-2 text-blue-600">
-                                <span class="material-symbols-outlined">payments</span>
-                                <span class="text-sm font-black">R$
-                                    {{ number_format($goal->target_value, 2, ',', '.') }}</span>
-                            </div>
-                        </div>
-                    @endif
-                    @if ($goal->is_streak_enabled)
-                        <div class="p-4 bg-orange-50/50 rounded-2xl border border-orange-100">
-                            <p class="text-[10px] text-orange-400 font-bold uppercase tracking-wider mb-1">Ofensiva
-                                Atual
-                            </p>
-                            <div class="flex items-center gap-2 text-orange-500 text-lg">
-                                <span class="material-symbols-outlined !text-2xl"
-                                    style="font-variation-settings: 'FILL' 1">local_fire_department</span>
-                                <span class="font-black">{{ $goal->current_streak }} dias</span>
-                            </div>
-                        </div>
-                    @endif
-                </div>
-
-                <!-- Abstract Background Decoration -->
-                <div
-                    class="absolute top-0 right-0 w-64 h-64 {{ $styles['bg'] }} rounded-full blur-3xl opacity-20 translate-x-1/2 -translate-y-1/2">
-                </div>
+                </p>
             </div>
-
-            <!-- Checklist Section -->
-            <div class="bg-white rounded-3xl p-8 border border-[#dbe6e1] shadow-sm">
-                <div class="flex items-center justify-between mb-8">
-                    <div>
-                        <h3 class="text-xl font-bold">Checklist de Passos</h3>
-                        <p class="text-sm text-gray-500">Defina os marcos para atingir seu objetivo</p>
-                    </div>
-                    @if ($totalTasks > 0)
-                        <div class="text-right">
-                            <p class="text-2xl font-black">{{ $progress }}%</p>
-                            <p class="text-xs text-gray-400 font-bold uppercase">Concluído</p>
-                        </div>
-                    @endif
-                </div>
-
-                @if ($totalTasks > 0)
-                    <div class="w-full h-3 bg-gray-100 rounded-full mb-8 overflow-hidden relative">
-                        <div class="h-full {{ $styles['bar'] }} rounded-full transition-all duration-1000 ease-out shadow-lg"
-                            style="width: {{ $progress }}%"></div>
-                    </div>
-                @endif
-
-                <div class="space-y-4">
-                    @forelse ($goal->microTasks as $task)
-                        <div class="flex items-center gap-4 p-5 bg-gray-50 rounded-2xl border border-transparent hover:border-primary/30 transition-all cursor-pointer group"
-                            wire:click="toggleMicroTask({{ $task->id }})">
-                            <input type="checkbox" @checked($task->is_completed)
-                                class="size-6 rounded-lg {{ str_replace('text-', 'text-', $styles['color']) }} border-gray-300 focus:ring-primary transition-all group-hover:scale-110 pointer-events-none" />
-                            <div class="flex-1">
-                                <p
-                                    class="font-bold transition-all {{ $task->is_completed ? 'text-gray-400 line-through' : 'text-[#111815]' }}">
-                                    {{ $task->title }}
-                                </p>
-                            </div>
-                            <span
-                                class="material-symbols-outlined text-gray-300 group-hover:text-primary transition-colors">chevron_right</span>
-                        </div>
-                    @empty
-                        <div class="text-center py-10 text-gray-400">
-                            <p class="text-sm">Nenhuma tarefa cadastrada para esta meta.</p>
-                        </div>
-                    @endforelse
-                </div>
-            </div>
+            @if ($goal->total_tasks > 0)
+                <p class="shrink-0 md:text-right">
+                    <span class="block text-[2.5rem] leading-none font-extrabold lg:text-[3.5rem]">{{ $goal->progress }}%</span>
+                    <span class="mt-2 block text-white/80">{{ $goal->microTasks->where('is_completed', true)->count() }} de {{ $goal->total_tasks }} {{ $goal->total_tasks === 1 ? 'tarefa' : 'tarefas' }}</span>
+                </p>
+            @endif
         </div>
+        @if ($goal->total_tasks > 0)
+            <div class="altitude h-20 bg-white/15 sm:h-32" role="progressbar" aria-label="Progresso da meta"
+                aria-valuenow="{{ $goal->progress }}" aria-valuemin="0" aria-valuemax="100">
+                <div class="bg-primary" style="width: {{ $goal->progress }}%"></div>
+            </div>
+        @endif
+    </section>
 
-        <!-- Sidebar / Streak Progress -->
-        <div class="space-y-8">
-            @if ($goal->is_streak_enabled)
-                <div
-                    class="bg-[#111815] rounded-3xl p-8 text-white relative overflow-hidden shadow-2xl shadow-orange-500/10">
-                    <div class="relative z-10 text-center">
-                        <div
-                            class="size-24 rounded-full bg-gradient-to-tr from-orange-600 to-yellow-500 mx-auto flex items-center justify-center mb-6 shadow-xl shadow-orange-500/40 animate-pulse">
-                            <span class="material-symbols-outlined !text-[48px]"
-                                style="font-variation-settings: 'FILL' 1">local_fire_department</span>
-                        </div>
-                        <h3 class="text-2xl font-black mb-2">Ofensiva: {{ $goal->current_streak }} Dias</h3>
-                        <p class="text-orange-200/60 text-sm font-medium mb-8">Mantenha o foco diário para não quebrar
-                            sua sequência!</p>
-
-                        @if ($canCompleteStreak)
-                            <button wire:click="confirmStreak" wire:loading.attr="disabled"
-                                class="w-full h-14 bg-white text-[#111815] rounded-2xl font-black text-lg hover:bg-orange-50 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3 shadow-xl">
-                                <span class="material-symbols-outlined">check_circle</span>
-                                Confirmar Hoje!
-                            </button>
-                        @else
-                            <div
-                                class="w-full h-14 bg-white/10 rounded-2xl flex items-center justify-center gap-3 text-white/50 border border-white/5">
-                                <span class="material-symbols-outlined text-green-500">verified</span>
-                                <span class="font-bold">Concluído Hoje</span>
-                            </div>
-                        @endif
-                    </div>
-                    <div class="absolute top-0 right-0 w-40 h-40 bg-orange-500/20 rounded-full blur-[80px]"></div>
+    <div class="mt-8 grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
+        <section class="lg:col-span-8">
+            <h2 class="section-title mb-4">Tarefas</h2>
+            @if ($goal->total_tasks > 0)
+                <div class="card divide-y divide-line px-2 sm:px-4">
+                    @foreach ($goal->microTasks as $task)
+                        <x-task-check wire:key="task-{{ $task->id }}" wire:click="toggleMicroTask({{ $task->id }})"
+                            :checked="$task->is_completed" class="min-h-14 rounded-none!">{{ $task->title }}</x-task-check>
+                    @endforeach
                 </div>
+            @else
+                <div class="card px-6 py-10 text-center">
+                    <p class="font-bold">Esta meta não tem tarefas</p>
+                    <p class="mt-1 text-muted">
+                        Se quiser dividir em etapas,
+                        <a href="{{ route('goals.form', $goal->uuid) }}" class="link" wire:navigate>adicione tarefas</a>.
+                    </p>
+                </div>
+            @endif
+        </section>
+
+        <aside class="space-y-6 lg:col-span-4">
+            @if ($goal->is_streak_enabled)
+                <section class="card border-streak bg-streak-soft p-5 sm:p-6">
+                    <h2 class="text-base font-bold text-streak">Ofensiva</h2>
+                    <p class="mt-1 flex items-center gap-2 text-[2rem] leading-tight font-extrabold">
+                        <span class="icon icon-fill text-[2rem] text-streak" aria-hidden="true">local_fire_department</span>
+                        {{ $goal->current_streak }} {{ $goal->current_streak === 1 ? 'dia' : 'dias' }}
+                    </p>
+                    @if ($canCompleteStreak)
+                        <p class="mt-2 mb-4">Confirme hoje para não quebrar a sequência.</p>
+                        <button type="button" wire:click="confirmStreak" wire:loading.attr="disabled"
+                            class="btn btn-streak w-full">Confirmar hoje</button>
+                    @else
+                        <p class="mt-2 flex items-center gap-2 font-bold text-primary-ink">
+                            <span class="icon" aria-hidden="true">check_circle</span>
+                            Confirmada hoje
+                        </p>
+                    @endif
+                </section>
             @endif
 
             @if ($goal->deadline)
-                <div
-                    class="bg-[#111815] rounded-3xl p-8 text-white relative overflow-hidden shadow-2xl shadow-blue-500/10">
-                    <div class="relative z-10 text-center">
-                        <div
-                            class="size-24 rounded-full bg-gradient-to-tr from-blue-600 to-cyan-500 mx-auto flex items-center justify-center mb-6 shadow-xl shadow-blue-500/40">
-                            <span class="material-symbols-outlined !text-[48px]">flag</span>
-                        </div>
-                        <h3 class="text-2xl font-black mb-2">
-                            {{ $goal->status === 'completed' ? 'Meta Concluída!' : 'Meta com Prazo' }}</h3>
-                        <p class="text-blue-200/60 text-sm font-medium mb-8">
-                            @if ($goal->status === 'completed')
-                                Parabéns! Você alcançou seu objetivo.
-                            @else
-                                Prazo final: {{ $goal->deadline->format('d/m/Y') }}
-                            @endif
-                        </p>
-
-                        @if ($goal->status !== 'completed')
-                            <button wire:click="completeGoal" wire:loading.attr="disabled"
-                                class="w-full h-14 bg-white text-[#111815] rounded-2xl font-black text-lg hover:bg-blue-50 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3 shadow-xl">
-                                <span class="material-symbols-outlined">check_circle</span>
-                                Concluir Meta
-                            </button>
-                        @else
-                            <div
-                                class="w-full h-14 bg-white/10 rounded-2xl flex items-center justify-center gap-3 text-white/50 border border-white/5">
-                                <span class="material-symbols-outlined text-green-500">verified</span>
-                                <span class="font-bold">Concluída em
-                                    {{ $goal->completed_at ? $goal->completed_at->format('d/m/Y') : '' }}</span>
-                            </div>
-                        @endif
-                    </div>
-                    <div class="absolute top-0 right-0 w-40 h-40 bg-blue-500/20 rounded-full blur-[80px]"></div>
-                </div>
+                <section class="card p-5 sm:p-6">
+                    <h2 class="section-title">{{ $goal->status === 'completed' ? 'Meta concluída' : 'Chegou ao cume?' }}</h2>
+                    @if ($goal->status === 'completed')
+                        <p class="mt-2 text-muted">Concluída em {{ $goal->completed_at?->format('d/m/Y') }}.</p>
+                    @else
+                        <p class="mt-2 mb-4 text-muted">Concluir a meta vale 500 XP e publica um post no seu perfil.</p>
+                        <button type="button" wire:click="completeGoal" wire:loading.attr="disabled"
+                            class="btn btn-primary w-full">Concluir meta</button>
+                    @endif
+                </section>
             @endif
 
-            <div class="bg-white rounded-3xl p-8 border border-[#dbe6e1] shadow-sm">
-                <h4 class="font-bold mb-6">Informações</h4>
-                <div class="space-y-4">
-                    <div class="flex items-center justify-between text-sm">
-                        <span class="text-gray-400 font-medium">Criada em</span>
-                        <span class="font-bold text-[#111815]">{{ $goal->created_at->format('d/m/Y') }}</span>
+            <section class="card p-5 sm:p-6">
+                <h2 class="section-title">Sobre a meta</h2>
+                <dl class="mt-3 divide-y divide-line">
+                    <div class="flex justify-between gap-4 py-3">
+                        <dt class="text-muted">Criada em</dt>
+                        <dd class="font-bold">{{ $goal->created_at->format('d/m/Y') }}</dd>
                     </div>
-                    <div class="flex items-center justify-between text-sm">
-                        <span class="text-gray-400 font-medium">Última atualização</span>
-                        <span class="font-bold text-[#111815]">{{ $goal->updated_at->format('d/m/Y') }}</span>
+                    <div class="flex justify-between gap-4 py-3">
+                        <dt class="text-muted">Última mudança</dt>
+                        <dd class="font-bold">{{ $goal->updated_at->format('d/m/Y') }}</dd>
                     </div>
-                    <div class="flex items-center justify-between text-sm">
-                        <span class="text-gray-400 font-medium">Categoria</span>
-                        <span
-                            class="px-3 py-1 {{ $styles['bg'] }} {{ $styles['color'] }} rounded-full font-bold text-[10px] uppercase tracking-wider">
-                            {{ $goal->category }}
-                        </span>
-                    </div>
-                </div>
+                </dl>
 
-                <div class="mt-8 pt-6 border-t border-gray-100 space-y-3">
-                    <a href="{{ route('goals.form', $goal->uuid) }}"
-                        class="w-full h-12 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
-                        wire:navigate>
-                        <span class="material-symbols-outlined text-lg">edit</span>
-                        Editar Meta
-                    </a>
-
+                <div class="mt-3 grid gap-2">
+                    <a href="{{ route('goals.form', $goal->uuid) }}" class="btn btn-secondary" wire:navigate>Editar meta</a>
                     @if (!($goal->deadline && $goal->status === 'completed'))
-                        <button wire:click="$set('showDeactivateModal', true)"
-                            class="w-full h-12 rounded-xl text-sm font-bold text-orange-600 hover:bg-orange-50 transition-colors flex items-center justify-center gap-2">
-                            <span class="material-symbols-outlined text-lg">archive</span>
-                            Desativar Meta
-                        </button>
-                        <button wire:click="$set('showDeleteModal', true)"
-                            class="w-full h-12 rounded-xl text-sm font-bold text-red-500 hover:bg-red-50 transition-colors flex items-center justify-center gap-2">
-                            <span class="material-symbols-outlined text-lg">delete</span>
-                            Excluir Meta
-                        </button>
-                    @endif
-
-                    @if ($goal->deadline && $goal->status === 'completed')
-                        <div class="p-4 bg-gray-50 rounded-xl text-center">
-                            <p class="text-xs text-gray-400">Esta meta foi concluída e arquivada no seu histórico de
-                                conquistas.</p>
-                        </div>
+                        <button type="button" wire:click="$set('showDeactivateModal', true)" class="btn btn-quiet">Desativar meta</button>
+                        <button type="button" wire:click="$set('showDeleteModal', true)"
+                            class="btn text-danger hover:bg-danger-soft">Excluir meta</button>
+                    @else
+                        <p class="text-sm text-muted">Metas concluídas ficam no histórico e não podem ser excluídas.</p>
                     @endif
                 </div>
-            </div>
-        </div>
+            </section>
+        </aside>
     </div>
 
-    <!-- Deactivate Modal -->
-    <x-modal wire:model="showDeactivateModal">
-        <div class="p-6">
-            <h2 class="text-xl font-bold mb-4">Desativar Meta</h2>
-            <p class="text-gray-500 mb-6">
-                Tem certeza que deseja desativar esta meta? Sua ofensiva (streak) atual será resetada.
-            </p>
-            <div class="flex justify-end gap-3">
-                <button @click="$dispatch('close')"
-                    class="px-4 py-2 text-sm font-bold text-gray-500 hover:bg-gray-100 rounded-lg transition-colors">
-                    Cancelar
-                </button>
-                <button wire:click="deactivateGoal" wire:loading.attr="disabled"
-                    class="px-4 py-2 text-sm font-bold text-white bg-orange-500 hover:bg-orange-600 rounded-lg transition-colors">
-                    Confirmar Desativação
-                </button>
-            </div>
+    <x-modal wire:model="showDeactivateModal" aria-labelledby="deactivate-title">
+        <h2 id="deactivate-title" class="section-title">Desativar meta</h2>
+        <p class="mt-3 text-muted">A meta sai do Início e deixa de receber lembretes. Ela continua em Minhas metas, mas não dá para reativar.</p>
+        <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <x-secondary-button x-on:click="$dispatch('close')">Cancelar</x-secondary-button>
+            <button type="button" wire:click="deactivateGoal" wire:loading.attr="disabled" class="btn btn-dark">Confirmar desativação</button>
         </div>
     </x-modal>
 
-    <!-- Delete Modal -->
-    <x-modal wire:model="showDeleteModal">
-        <div class="p-6">
-            <h2 class="text-xl font-bold mb-4 text-red-600">Excluir Meta</h2>
-            <p class="text-gray-500 mb-2">
-                Tem certeza que deseja excluir esta meta permanentemente?
-            </p>
-            <p class="text-sm text-red-500/80 mb-6 bg-red-50 p-3 rounded-lg border border-red-100">
-                <span class="font-bold block mb-1">Atenção:</span>
-                Todo o histórico de conquistas, tarefas e XP associados a esta meta serão removidos da sua conta. Esta
-                ação não pode ser desfeita.
-            </p>
-            <div class="flex justify-end gap-3">
-                <button @click="$dispatch('close')"
-                    class="px-4 py-2 text-sm font-bold text-gray-500 hover:bg-gray-100 rounded-lg transition-colors">
-                    Cancelar
-                </button>
-                <button wire:click="deleteGoal" wire:loading.attr="disabled"
-                    class="px-4 py-2 text-sm font-bold text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors">
-                    Excluir Permanentemente
-                </button>
-            </div>
+    <x-modal wire:model="showDeleteModal" aria-labelledby="delete-title">
+        <h2 id="delete-title" class="section-title">Excluir meta</h2>
+        <p class="mt-3 text-muted">A meta, as tarefas e o histórico da ofensiva serão apagados. Não dá para desfazer.</p>
+        <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <x-secondary-button x-on:click="$dispatch('close')">Cancelar</x-secondary-button>
+            <x-danger-button wire:click="deleteGoal" wire:loading.attr="disabled">Excluir permanentemente</x-danger-button>
         </div>
     </x-modal>
 </div>

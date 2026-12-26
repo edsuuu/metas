@@ -1,45 +1,38 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Events;
 
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
-use Illuminate\Broadcasting\PresenceChannel;
-use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
-use Illuminate\Queue\SerializesModels;
 
-class SocialPostUpdated implements \Illuminate\Contracts\Broadcasting\ShouldBroadcast
+/**
+ * O canal é público: transmite só o id, e cada tela relê o post com as próprias permissões.
+ */
+final class SocialPostUpdated implements ShouldBroadcast
 {
-    use Dispatchable, InteractsWithSockets, SerializesModels;
+    use Dispatchable, InteractsWithSockets;
 
-    public $post;
-
-    /**
-     * Create a new event instance.
-     */
-    public function __construct($post)
+    public function __construct(public readonly int $postId)
     {
-        // Load relationships needed for the front-end
-        if ($post) {
-            $post->load(['user', 'files', 'comments.user']);
-            $post->loadCount(['likes', 'comments']);
-            // is_liked is handled per user on the front-end or via a separate mechanism, 
-            // but for generic feed updates we just need the core data.
-        }
-        $this->post = $post;
     }
 
     /**
-     * Get the channels the event should broadcast on.
-     *
-     * @return array<int, \Illuminate\Broadcasting\Channel>
+     * @return array<int, Channel>
      */
     public function broadcastOn(): array
     {
-        return [
-            new \Illuminate\Broadcasting\Channel('social-feed'),
-        ];
+        return [new Channel('social-feed')];
+    }
+
+    /**
+     * @return array{post_id: int}
+     */
+    public function broadcastWith(): array
+    {
+        return ['post_id' => $this->postId];
     }
 }

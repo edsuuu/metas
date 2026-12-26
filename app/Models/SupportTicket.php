@@ -40,6 +40,14 @@ class SupportTicket extends Model implements Auditable
         return 'protocol';
     }
 
+    /**
+     * Ignora maiúsculas, mas não acentos: a comparação do MySQL trata "ã" e "a" como iguais.
+     */
+    public function belongsToEmail(string $email): bool
+    {
+        return Str::lower($this->email) === Str::lower($email);
+    }
+
     public function replies()
     {
         return $this->hasMany(SupportTicketReply::class, 'support_ticket_id');
@@ -54,7 +62,7 @@ class SupportTicket extends Model implements Auditable
     {
         return match($this->status) {
             'pending' => 'Pendente',
-            'in_progress' => 'Em Andamento',
+            'in_progress' => 'Em andamento',
             'resolved' => 'Resolvido',
             'closed' => 'Fechado',
             default => $this->status,
@@ -64,11 +72,11 @@ class SupportTicket extends Model implements Auditable
     public function getStatusColorAttribute()
     {
         return match($this->status) {
-            'pending' => 'bg-yellow-100 text-yellow-800',
-            'in_progress' => 'bg-blue-100 text-blue-800',
-            'resolved' => 'bg-green-100 text-green-800',
-            'closed' => 'bg-gray-100 text-gray-800',
-            default => 'bg-gray-100 text-gray-800',
+            'pending' => 'bg-[#fff0c2] text-[#7a4a00]',
+            'in_progress' => 'bg-blue-50 text-blue-700',
+            'resolved' => 'bg-primary-soft text-primary-ink',
+            'closed' => 'bg-paper text-muted',
+            default => 'bg-paper text-muted',
         };
     }
 }

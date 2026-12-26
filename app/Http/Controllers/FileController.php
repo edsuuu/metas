@@ -11,14 +11,14 @@ class FileController extends Controller
     {
         $file = File::query()->where('uuid', $uuid)->firstOrFail();
 
-        if (!Storage::disk($file->disk)->exists($file->path)) {
+        // Foto cuja postagem, resposta ou conta já foi excluída não abre mais.
+        if (is_null($file->fileable) || !Storage::disk($file->disk)->exists($file->path)) {
             abort(404);
         }
 
-        $content = Storage::disk($file->disk)->get($file->path);
-
-        return response($content)
-            ->header('Content-Type', $file->mime_type)
-            ->header('Content-Disposition', 'inline; filename="' . $file->filename . '"');
+        return Storage::disk($file->disk)->response($file->path, headers: [
+            'Content-Type' => $file->mime_type,
+            'Cache-Control' => 'private, max-age=86400',
+        ]);
     }
 }

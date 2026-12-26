@@ -14,11 +14,6 @@ Broadcast::channel('support.{ticketId}', function ($user, $ticketId) {
         return false;
     }
 
-    // Admin pode ver tudo
-    if ($user->hasRole('admin') || $user->hasPermissionTo('manage-tickets')) {
-        return true;
-    }
-
-    // Usuário logado cujo email coincide com o do ticket
-    return $user->email === $ticket->email;
+    return $user->hasAnyRole(['Administrador', 'Suporte'])
+        || ($user->hasVerifiedEmail() && $ticket->belongsToEmail($user->email));
 });

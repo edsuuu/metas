@@ -1,17 +1,7 @@
-@props(['href', 'active', 'icon'])
+@props(['active', 'icon'])
 
-<a href="{{ $href }}"
-    {{ $attributes->merge([
-        'class' =>
-            'flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all group ' .
-            ($active
-                ? 'bg-primary text-[#111815] shadow-md shadow-primary/20'
-                : 'text-gray-600 hover:text-primary hover:bg-primary/5'),
-    ]) }}
-    wire:navigate>
-    <span
-        class="material-symbols-outlined transition-colors {{ $active ? 'text-[#111815]' : 'group-hover:text-primary' }}">
-        {{ $icon }}
-    </span>
-    <span class="font-bold text-sm">{{ $slot }}</span>
+<a wire:navigate @if ($active) aria-current="page" @endif
+    {{ $attributes->class(['flex min-h-11 items-center gap-3 rounded-xl px-4 text-base font-bold transition-colors', 'bg-ink text-white' => $active, 'text-muted hover:bg-paper hover:text-ink' => !$active]) }}>
+    <span class="icon" aria-hidden="true">{{ $icon }}</span>
+    {{ $slot }}
 </a>

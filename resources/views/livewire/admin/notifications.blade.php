@@ -1,80 +1,35 @@
 <div>
-    <div class="space-y-6" x-data="pushNotifications('{{ $vapidPublicKey }}', {{ $isConfigured ? 'true' : 'false' }})">
-        <div class="bg-white p-8 rounded-3xl border border-[#dbe6e1] shadow-sm">
-            <div class="flex items-center gap-4 mb-6">
-                <div class="size-12 rounded-2xl flex items-center justify-center text-orange-500 bg-orange-50">
-                    <span class="material-symbols-outlined font-bold">notifications</span>
+    <div class="max-w-3xl" x-data="pushNotifications('{{ $vapidPublicKey }}', {{ $isConfigured ? 'true' : 'false' }})">
+        <h1 class="page-title">Teste de notificação</h1>
+        <ol class="mt-3 list-decimal space-y-1 pl-5 text-muted">
+            <li>Inscreva este navegador e permita as notificações.</li>
+            <li>Envie o teste.</li>
+            <li>O aviso chega neste aparelho.</li>
+        </ol>
+
+        <div class="card mt-6 p-5 sm:p-8">
+            <dl class="divide-y divide-line">
+                <div class="flex justify-between gap-4 pb-3">
+                    <dt class="text-muted">Chaves VAPID do servidor</dt>
+                    <dd class="font-bold" x-text="configured ? 'Configuradas' : 'Não configuradas'"></dd>
                 </div>
-                <div>
-                    <h2 class="text-xl font-black">Teste de Web Push</h2>
-                    <p class="text-sm text-gray-500">Teste o envio de notificações push</p>
+                <div class="flex justify-between gap-4 py-3">
+                    <dt class="text-muted">Este navegador</dt>
+                    <dd class="font-bold"
+                        x-text="{ subscribed: 'Inscrito', denied: 'Bloqueado', 'not-subscribed': 'Não inscrito' }[subStatus] ?? 'Verificando...'"></dd>
                 </div>
+            </dl>
+
+            <div x-show="subStatus !== 'denied'" class="mt-5 flex flex-col gap-3 sm:flex-row">
+                <button type="button" class="btn btn-primary" x-on:click="subscribe()"
+                    :disabled="isSubscribing || !configured"
+                    x-text="isSubscribing ? 'Processando...' : (subStatus === 'subscribed' ? 'Inscrever de novo' : 'Inscrever')">Inscrever</button>
+                <button type="button" class="btn btn-secondary" x-show="subStatus === 'subscribed'" x-on:click="sendTest()"
+                    :disabled="sending" x-text="sending ? 'Enviando...' : 'Enviar teste'">Enviar teste</button>
             </div>
 
-            {{-- Status Check --}}
-            <div class="space-y-4 mb-8">
-                <div class="flex items-center gap-3 p-4 rounded-2xl bg-gray-50">
-                    <span class="material-symbols-outlined" :class="configured ? 'text-green-500' : 'text-red-500'"
-                        x-text="configured ? 'check_circle' : 'error'"></span>
-                    <span class="font-medium">
-                        VAPID: <span x-text="configured ? 'Configurado' : 'Não configurado'"></span>
-                    </span>
-                </div>
-
-                <div class="flex items-center gap-3 p-4 rounded-2xl bg-gray-50">
-                    <span class="material-symbols-outlined"
-                        :class="{
-                            'text-green-500': subStatus === 'subscribed',
-                            'text-red-500': subStatus === 'denied',
-                            'text-yellow-500': subStatus !== 'subscribed' && subStatus !== 'denied'
-                        }"
-                        x-text="subStatus === 'subscribed' ? 'check_circle' : (subStatus === 'denied' ? 'block' : 'pending')">
-                    </span>
-                    <span class="font-medium">
-                        Subscription:
-                        <span
-                            x-text="subStatus === 'subscribed' ? 'Inscrito' : (subStatus === 'denied' ? 'Bloqueado' : (subStatus === 'not-subscribed' ? 'Não inscrito' : 'Verificando...'))"></span>
-                    </span>
-                </div>
-            </div>
-
-            {{-- Actions --}}
-            <div class="flex flex-wrap gap-4">
-                <button x-show="subStatus !== 'denied'" @click="subscribe()" :disabled="isSubscribing || !configured"
-                    :class="subStatus === 'subscribed' ? 'bg-gray-200 hover:bg-gray-300 text-gray-700' :
-                        'bg-blue-500 hover:bg-blue-600 text-white'"
-                    class="flex items-center gap-2 px-6 py-3 font-bold rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer">
-                    <span class="material-symbols-outlined">notifications_active</span>
-                    <span
-                        x-text="isSubscribing ? 'Processando...' : (subStatus === 'subscribed' ? 'Re-inscrever / Sincronizar' : 'Inscrever-se')"></span>
-                </button>
-
-                <button x-show="subStatus === 'subscribed'" @click="sendTest()" :disabled="sending"
-                    class="flex items-center gap-2 px-6 py-3 bg-green-500 hover:bg-green-600 text-white font-bold rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer">
-                    <span class="material-symbols-outlined">send</span>
-                    <span x-text="sending ? 'Enviando...' : 'Enviar Notificação de Teste'"></span>
-                </button>
-            </div>
-
-            {{-- Message --}}
-            <div x-show="message" x-transition
-                :class="{
-                    'bg-green-50 text-green-700': msgType === 'success',
-                    'bg-red-50 text-red-700': msgType === 'error',
-                    'bg-blue-50 text-blue-700': msgType !== 'success' && msgType !== 'error'
-                }"
-                class="mt-6 p-4 rounded-xl" x-text="message">
-            </div>
-        </div>
-
-        {{-- Instructions --}}
-        <div class="bg-white p-8 rounded-3xl border border-[#dbe6e1] shadow-sm">
-            <h3 class="text-lg font-black mb-4">Como funciona</h3>
-            <ol class="list-decimal list-inside space-y-2 text-gray-600">
-                <li>Clique em "Inscrever-se" e permita notificações</li>
-                <li>Após inscrito, clique em "Enviar Notificação de Teste"</li>
-                <li>Você receberá uma notificação push no navegador</li>
-            </ol>
+            <p x-show="message" x-text="message" role="status" class="mt-5 rounded-xl p-4 font-bold"
+                :class="msgType === 'error' ? 'bg-danger-soft text-danger' : 'bg-primary-soft text-primary-ink'"></p>
         </div>
     </div>
 
@@ -87,7 +42,7 @@
                 isSubscribing: false,
                 sending: false,
                 message: '',
-                msgType: 'info',
+                msgType: 'error',
 
                 init() {
                     this.checkSubscription();
@@ -105,8 +60,8 @@
                         return;
                     }
                     try {
-                        const reg = await navigator.serviceWorker.ready;
-                        const sub = await reg.pushManager.getSubscription();
+                        const reg = await navigator.serviceWorker.getRegistration();
+                        const sub = await reg?.pushManager.getSubscription();
                         this.subStatus = sub ? 'subscribed' : 'not-subscribed';
                     } catch {
                         this.subStatus = 'not-subscribed';
@@ -167,7 +122,7 @@
                             this.message = 'Inscrito com sucesso!';
                             this.msgType = 'success';
                         } else {
-                            this.message = 'Erro ao salvar subscription.';
+                            this.message = 'Erro ao salvar a inscrição.';
                             this.msgType = 'error';
                         }
                     } catch (e) {

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\FileService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -22,6 +23,13 @@ class SocialPost extends Model
     protected $casts = [
         'metadata' => 'json',
     ];
+
+    protected static function booted(): void
+    {
+        static::deleting(function (SocialPost $post): void {
+            $post->files->each(fn (File $file) => app(FileService::class)->delete($file));
+        });
+    }
 
     public function user(): BelongsTo
     {

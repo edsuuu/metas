@@ -20,9 +20,9 @@ class Index extends Component
     protected function rules(): array
     {
         return [
-            'name' => 'required|min:3',
-            'email' => 'required|email',
-            'subject' => 'required',
+            'name' => 'required|string|min:3|max:255',
+            'email' => 'required|email|max:255',
+            'subject' => 'required|in:Dúvida Técnica,Sugestão de Melhoria,Outros',
             'message' => 'required|min:10|max:5000',
         ];
     }
@@ -32,9 +32,12 @@ class Index extends Component
         return [
             'name.required' => 'O nome é obrigatório.',
             'name.min' => 'O nome deve ter pelo menos 3 caracteres.',
+            'name.max' => 'O nome deve ter no máximo 255 caracteres.',
             'email.required' => 'O e-mail é obrigatório.',
             'email.email' => 'Digite um e-mail válido.',
+            'email.max' => 'O e-mail deve ter no máximo 255 caracteres.',
             'subject.required' => 'Selecione um assunto.',
+            'subject.in' => 'Escolha um dos assuntos da lista.',
             'message.required' => 'A mensagem é obrigatória.',
             'message.min' => 'A mensagem deve ter pelo menos 10 caracteres.',
             'message.max' => 'A mensagem não pode exceder 5000 caracteres.',

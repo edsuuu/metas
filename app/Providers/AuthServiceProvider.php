@@ -22,9 +22,8 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
-        Gate::define('viewLogViewer', function (?User $user) {
-            // return $user && $user->hasRole('Administrador');
-            return true;
+        Gate::define('viewLogViewer', function (?User $user): bool {
+            return $user && $user->hasRole('Administrador');
         });
     }
 }

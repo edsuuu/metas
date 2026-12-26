@@ -1,99 +1,90 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
+use App\Livewire\Profile\Edit;
+use App\Models\File;
+use App\Models\SocialPost;
+use App\Models\SupportTicket;
 use App\Models\User;
+use App\Services\FileService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
 use Tests\TestCase;
 
-class ProfileTest extends TestCase
+final class ProfileTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_profile_page_is_displayed(): void
+    private const string PASSWORD = 'Escalada#2026';
+
+    public function test_user_changes_the_name(): void
     {
         $user = User::factory()->create();
 
-        $response = $this
-            ->actingAs($user)
-            ->get('/profile');
+        Livewire::actingAs($user)->test(Edit::class)
+            ->assertSet('name', $user->name)
+            ->set('name', '')
+            ->call('updateProfile')
+            ->assertHasErrors('name')
+            ->set('name', 'Ana Exemplo')
+            ->call('updateProfile')
+            ->assertHasNoErrors()
+            ->assertDispatched('toast', type: 'success');
 
-        $response->assertOk();
+        $this->assertSame('Ana Exemplo', $user->refresh()->name);
     }
 
-    public function test_profile_information_can_be_updated(): void
+    public function test_account_deletion_asks_for_the_password_and_removes_the_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['password' => self::PASSWORD]);
+        $other = User::factory()->create();
+        $user->goals()->create(['title' => 'Correr 5 km', 'category' => 'saude'])->microTasks()->create(['title' => 'Correr 1 km']);
+        SocialPost::create(['user_id' => $user->id, 'content' => 'Trilha.']);
 
-        $response = $this
-            ->actingAs($user)
-            ->patch('/profile', [
-                'name' => 'Test User',
-                'email' => 'test@example.com',
-            ]);
+        $page = Livewire::actingAs($user)->test(Edit::class)
+            ->set('password', 'errada')
+            ->call('deleteAccount')
+            ->assertHasErrors('password');
+        $this->assertModelExists($user);
 
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
-
-        $user->refresh();
-
-        $this->assertSame('Test User', $user->name);
-        $this->assertSame('test@example.com', $user->email);
-        $this->assertNull($user->email_verified_at);
-    }
-
-    public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged(): void
-    {
-        $user = User::factory()->create();
-
-        $response = $this
-            ->actingAs($user)
-            ->patch('/profile', [
-                'name' => 'Test User',
-                'email' => $user->email,
-            ]);
-
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
-
-        $this->assertNotNull($user->refresh()->email_verified_at);
-    }
-
-    public function test_user_can_delete_their_account(): void
-    {
-        $user = User::factory()->create();
-
-        $response = $this
-            ->actingAs($user)
-            ->delete('/profile', [
-                'password' => 'password',
-            ]);
-
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/');
-
+        $page->set('password', self::PASSWORD)->call('deleteAccount')->assertHasNoErrors()->assertRedirect('/');
         $this->assertGuest();
-        $this->assertNull($user->fresh());
+        $this->assertModelMissing($user);
+        $this->assertModelExists($other);
+        foreach (['goals', 'micro_tasks', 'social_posts'] as $table) {
+            $this->assertDatabaseCount($table, 0);
+        }
     }
 
-    public function test_correct_password_must_be_provided_to_delete_account(): void
+    public function test_account_deletion_removes_every_file_of_the_user(): void
     {
-        $user = User::factory()->create();
+        config(['filesystems.default' => 'local']);
+        Storage::fake('local');
+        $user = User::factory()->create(['password' => self::PASSWORD]);
+        $other = User::factory()->create();
+        $reply = SupportTicket::create(['name' => 'Ana', 'email' => $user->email, 'subject' => 'Outros', 'message' => 'Teste.', 'status' => 'pending'])
+            ->replies()->create(['user_id' => $user->id, 'message' => 'Segue a foto.']);
+        $owners = [$user, SocialPost::create(['user_id' => $user->id, 'content' => 'Trilha.']), $reply, $other];
+        foreach ([...$owners, SocialPost::create(['user_id' => $other->id, 'content' => 'Serra.'])] as $owner) {
+            app(FileService::class)->upload(UploadedFile::fake()->image('foto.png'), $owner);
+        }
+        [$avatar, $photo, $attachment, $otherAvatar, $otherPhoto] = File::query()->orderBy('id')->get()->all();
 
-        $response = $this
-            ->actingAs($user)
-            ->from('/profile')
-            ->delete('/profile', [
-                'password' => 'wrong-password',
-            ]);
+        Livewire::actingAs($user)->test(Edit::class)->set('password', self::PASSWORD)->call('deleteAccount')->assertRedirect('/');
 
-        $response
-            ->assertSessionHasErrors('password')
-            ->assertRedirect('/profile');
-
-        $this->assertNotNull($user->fresh());
+        $this->assertModelMissing($user);
+        foreach ([$avatar, $photo, $attachment] as $file) {
+            $this->assertModelMissing($file);
+            Storage::disk('local')->assertMissing($file->path);
+        }
+        foreach ([$otherAvatar, $otherPhoto] as $file) {
+            $this->assertModelExists($file);
+            Storage::disk('local')->assertExists($file->path);
+        }
     }
 }

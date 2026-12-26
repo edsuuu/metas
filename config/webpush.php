@@ -13,14 +13,14 @@ return [
     | Depois adicione ao .env:
     | VAPID_PUBLIC_KEY=sua_chave_publica
     | VAPID_PRIVATE_KEY=sua_chave_privada
-    | VAPID_SUBJECT=mailto:seu@email.com
+    | VAPID_SUBJECT=mailto:endereço de contato
     |
     */
 
     'vapid' => [
         'public_key' => env('VAPID_PUBLIC_KEY'),
         'private_key' => env('VAPID_PRIVATE_KEY'),
-        'subject' => env('VAPID_SUBJECT', 'mailto:' . env('MAIL_FROM_ADDRESS', 'hello@example.com')),
+        'subject' => env('VAPID_SUBJECT') ?: 'mailto:' . env('MAIL_FROM_ADDRESS', 'hello@example.com'),
     ],
 
     /*

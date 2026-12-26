@@ -11,6 +11,9 @@ use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Events\Lockout;
 use App\Listeners\LogSecurityEvent;
+use Carbon\Carbon;
+use Livewire\Livewire;
+use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 use URL;
 
 class AppServiceProvider extends ServiceProvider
@@ -36,12 +39,17 @@ class AppServiceProvider extends ServiceProvider
 
         Vite::prefetch(concurrency: 3);
 
+        // Sem isto o Carbon escreve "há 0 segundo" no lugar de "agora".
+        Carbon::setHumanDiffOptions(Carbon::NO_ZERO_DIFF | Carbon::JUST_NOW);
+
         Event::listen([
             Login::class,
             Failed::class,
             Logout::class,
             Lockout::class,
         ], LogSecurityEvent::class);
+
+        Livewire::addPersistentMiddleware(RoleOrPermissionMiddleware::class);
 
         Password::defaults(function () {
             return Password::min(8)
