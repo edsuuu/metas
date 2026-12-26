@@ -47,10 +47,8 @@
                         <span wire:loading class="material-symbols-outlined animate-spin text-sm">sync</span>
                     </button>
 
-                    <button type="button" wire:click="logout"
-                        class="text-sm font-medium text-gray-500 hover:text-primary transition-colors bg-transparent border-0 cursor-pointer text-center">
-                        Sair
-                    </button>
+                    <livewire:auth.logout
+                        class="min-h-11 text-sm font-medium text-gray-500 hover:text-[#111815] transition-colors text-center" />
                 </div>
             </form>
         </div>
