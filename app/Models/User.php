@@ -98,6 +98,10 @@ class User extends Authenticatable implements Auditable
     protected $hidden = [
         'password',
         'remember_token',
+        'email',
+        'last_ip',
+        'google_id',
+        'location_metadata',
     ];
 
     /**

@@ -61,8 +61,7 @@ class WebPushService
         }
 
         $subscriptions = $user->pushSubscriptions()
-            ->whereNull('expires_at')
-            ->orWhere('expires_at', '>', now())
+            ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
             ->get();
 
         if ($subscriptions->isEmpty()) {
