@@ -99,6 +99,15 @@ async function checkScreen(page, browserName, name, path) {
     for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: width < 768 ? 740 : 900 });
         await page.evaluate(() => document.fonts.ready);
+        // Mudar a largura dispara transições de tamanho; mede e fotografa depois delas.
+        await page.evaluate(() =>
+            Promise.allSettled(
+                document
+                    .getAnimations()
+                    .filter((animation) => animation instanceof CSSTransition)
+                    .map((transition) => transition.finished),
+            ),
+        );
         expect.soft(await page.evaluate(overflowingElements), `rolagem lateral em ${width} px`).toEqual([]);
 
         if (browserName === 'chromium' || width === 375 || width === 1440) {
