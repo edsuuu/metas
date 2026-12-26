@@ -1,65 +1,42 @@
-<section class="max-w-xl">
-    <header>
-        <h2 class="text-lg font-medium text-gray-900">
-            {{ __('Atualizar Senha') }}
-        </h2>
+<div class="max-w-2xl">
+    <a href="{{ route('profile.edit') }}" class="btn btn-quiet mb-4 -ml-3" wire:navigate>
+        <span class="icon" aria-hidden="true">arrow_back</span>
+        Editar perfil
+    </a>
+    <h1 class="page-title">Trocar senha</h1>
 
-        <p class="mt-1 text-sm text-gray-600">
-            {{ __('Certifique-se de que sua conta está usando uma senha longa e aleatória para permanecer segura.') }}
-        </p>
-    </header>
+    <form wire:submit="update" class="card mt-6 space-y-5 p-5 sm:p-8">
+        @error('message')
+            <p role="alert" class="rounded-xl bg-danger-soft p-4 font-bold text-danger">{{ $message }}</p>
+        @enderror
 
-    <form wire:submit.prevent="update" class="mt-6 space-y-6">
         <div>
-            <label for="current_password" class="block font-medium text-sm text-gray-700">
-                {{ __('Senha Atual') }}
-            </label>
-            <input wire:model="current_password" id="current_password" type="password"
-                class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                autocomplete="current-password" />
+            <x-input-label for="current_password" value="Senha atual" />
+            <x-text-input wire:model="current_password" id="current_password" type="password" autocomplete="current-password" />
             @error('current_password')
-                <span class="text-sm text-red-600 mt-2">{{ $message }}</span>
+                <p role="alert" class="field-error">{{ $message }}</p>
             @enderror
         </div>
 
         <div>
-            <label for="password" class="block font-medium text-sm text-gray-700">
-                {{ __('Nova Senha') }}
-            </label>
-            <input wire:model="password" id="password" type="password"
-                class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                autocomplete="new-password" />
+            <x-input-label for="password" value="Senha nova" />
+            <x-text-input wire:model="password" id="password" type="password" autocomplete="new-password" />
+            <p class="mt-2 text-sm text-muted">Mínimo de 8 caracteres, com letra maiúscula, minúscula, número e símbolo.</p>
             @error('password')
-                <span class="text-sm text-red-600 mt-2">{{ $message }}</span>
+                <p role="alert" class="field-error">{{ $message }}</p>
             @enderror
         </div>
 
         <div>
-            <label for="password_confirmation" class="block font-medium text-sm text-gray-700">
-                {{ __('Confirmar Senha') }}
-            </label>
-            <input wire:model="password_confirmation" id="password_confirmation" type="password"
-                class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                autocomplete="new-password" />
-            @error('password_confirmation')
-                <span class="text-sm text-red-600 mt-2">{{ $message }}</span>
-            @enderror
+            <x-input-label for="password_confirmation" value="Repita a senha nova" />
+            <x-text-input wire:model="password_confirmation" id="password_confirmation" type="password" autocomplete="new-password" />
         </div>
 
-        <div class="flex items-center gap-4">
-            <button type="submit"
-                class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                {{ __('Salvar') }}
-            </button>
-
+        <div class="flex flex-wrap items-center gap-4">
+            <x-primary-button wire:loading.attr="disabled">Salvar senha</x-primary-button>
             @if (session('status') === 'password-updated')
-                <p x-data="{ show: true }" x-show="show" x-transition x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-gray-600">{{ __('Salvo.') }}</p>
+                <p role="status" class="font-bold text-primary-ink">Senha trocada.</p>
             @endif
         </div>
-
-        @error('message')
-            <p class="text-sm text-red-600 mt-2">{{ $message }}</p>
-        @enderror
     </form>
-</section>
+</div>

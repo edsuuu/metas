@@ -1,17 +1,8 @@
- <main class="flex-1 flex flex-col items-center justify-center p-8 text-center pt-24">
-     <div
-         class="size-24 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-8 animate-pulse text-5xl">
-         <span class="material-symbols-outlined text-7xl ">edit_note</span>
-     </div>
-     <h1 class="text-4xl md:text-5xl font-black mb-4  tracking-tight">Blog Everest</h1>
-     <p class="text-gray-500  text-lg max-w-150 mb-12">
-         Estamos preparando conteúdos incríveis sobre produtividade, foco e conquista de grandes metas para você. Fique
-         atento!
-     </p>
-     <div class="flex gap-4">
-         <button
-             class="px-8 py-4 bg-primary text-[#111815] font-bold rounded-full shadow-lg shadow-primary/20 hover:scale-105 transition-all">
-             Me avise por e-mail
-         </button>
-     </div>
- </main>
+<div class="shell py-10 md:py-16">
+    <h1 class="page-title">Blog</h1>
+    <div class="contours on-ink mt-8 rounded-xl bg-ink p-6 text-white sm:p-10 lg:p-16">
+        <p class="max-w-2xl text-2xl leading-snug font-extrabold lg:text-[2rem]">Ainda não há textos publicados.</p>
+        <p class="mt-3 max-w-xl text-white/80">Quando o primeiro sair, ele aparece aqui.</p>
+        <a href="{{ route('home') }}#como-funciona" class="btn btn-primary mt-8">Ver como o Everest funciona</a>
+    </div>
+</div>
