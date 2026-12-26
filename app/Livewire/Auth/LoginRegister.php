@@ -40,7 +40,7 @@ class LoginRegister extends Component
     {
         $this->socialUser = session('social_user');
 
-        if (request()->routeIs('register') || request()->routeIs('register.*')) {
+        if (request()->routeIs('register', 'cadastro')) {
             $this->isLogin = false;
         }
 
