@@ -18,15 +18,15 @@
         <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
             <div class="bg-gray-100 p-1 rounded-full flex w-full max-w-md border border-gray-200">
                 <button wire:click="$set('tab', 'discovery')"
-                    class="flex-1 py-2.5 px-4 font-bold rounded-full transition-all {{ $tab === 'discovery' ? 'bg-white text-[#111815] shadow-sm' : 'text-gray-500 hover:text-primary' }}">
+                    class="flex-1 min-h-11 px-1 sm:px-4 text-sm sm:text-base font-bold rounded-full transition-all {{ $tab === 'discovery' ? 'bg-white text-[#111815] shadow-sm' : 'text-gray-500 hover:text-primary' }}">
                     Descobrir
                 </button>
                 <button wire:click="$set('tab', 'sent')"
-                    class="flex-1 py-2.5 px-4 font-bold rounded-full transition-all {{ $tab === 'sent' ? 'bg-white text-[#111815] shadow-sm' : 'text-gray-500 hover:text-primary' }}">
+                    class="flex-1 min-h-11 px-1 sm:px-4 text-sm sm:text-base font-bold rounded-full transition-all {{ $tab === 'sent' ? 'bg-white text-[#111815] shadow-sm' : 'text-gray-500 hover:text-primary' }}">
                     Enviados ({{ $pendingSent->count() }})
                 </button>
                 <button wire:click="$set('tab', 'received')"
-                    class="flex-1 py-2.5 px-4 font-bold rounded-full transition-all relative {{ $tab === 'received' ? 'bg-white text-[#111815] shadow-sm' : 'text-gray-500 hover:text-primary' }}">
+                    class="flex-1 min-h-11 px-1 sm:px-4 text-sm sm:text-base font-bold rounded-full transition-all relative {{ $tab === 'received' ? 'bg-white text-[#111815] shadow-sm' : 'text-gray-500 hover:text-primary' }}">
                     Recebidos ({{ $pendingReceived->count() }})
                     @if ($pendingReceived->count() > 0)
                         <span class="absolute top-2 right-2 size-2 bg-secondary rounded-full"></span>

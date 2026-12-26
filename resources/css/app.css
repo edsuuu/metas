@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
 @layer base {
+    /* Palavra comprida (post, nome, fonte reserva) quebra em vez de alargar a página. */
+    body {
+        overflow-wrap: break-word;
+    }
 
     button,
     select,

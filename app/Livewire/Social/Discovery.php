@@ -16,12 +16,9 @@ class Discovery extends Component
 
     public function mount(?string $tab = null, ?string $search = null): void
     {
-        if ($tab) {
-            $this->tab = $tab;
-        }
-        if ($search) {
-            $this->search = $search;
-        }
+        // O Livewire copia os parâmetros nulos por cima dos valores iniciais das propriedades.
+        $this->tab = in_array($tab, ['sent', 'received'], true) ? $tab : 'discovery';
+        $this->search = $search ?? '';
     }
 
     public function sendRequest(int $userId, SocialService $socialService): void
