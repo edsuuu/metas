@@ -163,7 +163,7 @@
 
     {{-- Modals --}}
     @if ($ticket->status !== 'resolved' && $ticket->status !== 'closed')
-        <x-modal name="confirm-close-ticket" focusable>
+        <x-modal name="confirm-close-ticket">
             <div class="p-6">
                 <h2 class="text-lg font-bold text-gray-900">
                     Finalizar Chamado

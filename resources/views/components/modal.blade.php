@@ -15,6 +15,7 @@
 
 <div x-data="{
     show: @js($show),
+    trigger: null,
     focusables() {
         // All focusable element types...
         let selector = 'a, button, input:not([type=\'hidden\']), textarea, select, details, [tabindex]:not([tabindex=\'-1\'])'
@@ -30,12 +31,14 @@
     prevFocusableIndex() { return Math.max(0, (this.focusables().indexOf(document.activeElement) - 1) % (this.focusables().length + 1)) },
 }" x-init="$watch('show', value => {
     if (value) {
+        trigger = document.activeElement;
         document.body.classList.add('overflow-y-hidden');
-        {{ $attributes->has('focusable') ? 'setTimeout(() => firstFocusable().focus(), 100)' : '' }}
+        setTimeout(() => firstFocusable()?.focus(), 100);
     } else {
         document.body.classList.remove('overflow-y-hidden');
+        trigger?.focus();
     }
-})"
+})" x-modelable="show" role="dialog" aria-modal="true"
     x-on:open-modal.window="$event.detail == '{{ $name ?? '' }}' ? show = true : null"
     x-on:close-modal.window="$event.detail == '{{ $name ?? '' }}' ? show = false : null" x-on:close.stop="show = false"
     x-on:keydown.escape.window="show = false"
