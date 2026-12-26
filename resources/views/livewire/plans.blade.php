@@ -11,7 +11,7 @@
             <ul class="mt-8 grid gap-x-8 gap-y-3 sm:grid-cols-2">
                 @foreach ([
                     'Metas e tarefas sem limite',
-                    'Lembrete de ofensiva por e-mail',
+                    'Ofensiva diária com lembrete',
                     'XP e níveis',
                     'Amigos, postagens e comentários',
                     'Ranking entre amigos',
