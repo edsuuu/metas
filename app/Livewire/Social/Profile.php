@@ -4,12 +4,12 @@ namespace App\Livewire\Social;
 
 use App\Livewire\Social\Concerns\ManagesPosts;
 use App\Models\User;
-use App\Models\SocialPost;
 use App\Models\Friendship;
 use App\Services\ExperienceService;
 use App\Services\SocialService;
 use App\Services\StreakService;
 use App\Services\FileService;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Auth;
@@ -24,6 +24,9 @@ class Profile extends Component
     public ?User $profileUser = null;
     public $avatar;
 
+    #[Locked]
+    public int $perPage = 10;
+
     public function mount(?string $identifier = null): void
     {
         $this->identifier = $identifier ?: (Auth::user()->nickname ?: Auth::id());
@@ -32,11 +35,7 @@ class Profile extends Component
 
     public function loadUser(): void
     {
-        $query = User::query()
-            ->with(['experiences', 'goals.microTasks'])
-            ->withCount(['goals' => function($q) {
-                $q->where('status', 'completed');
-            }]);
+        $query = User::query();
 
         if (is_numeric($this->identifier)) {
             $this->profileUser = $query->find($this->identifier);
@@ -78,6 +77,11 @@ class Profile extends Component
             'max' => 'O campo :attribute não pode ter mais que :max caracteres.',
             'image' => 'O arquivo deve ser uma imagem.',
         ];
+    }
+
+    public function loadMore(): void
+    {
+        $this->perPage += 10;
     }
 
     public function toggleFollow(SocialService $socialService): void
@@ -169,15 +173,7 @@ class Profile extends Component
             ->exists();
 
         // Posts
-        $posts = SocialPost::query()
-            ->with(['user', 'files', 'comments.user'])
-            ->withCount(['likes', 'comments'])
-            ->withExists(['likes as is_liked' => function($q) use ($userId) {
-                $q->where('user_id', $userId);
-            }])
-            ->where('user_id', $this->profileUser->id)
-            ->latest()
-            ->get();
+        $posts = $socialService->getPostsOf($this->profileUser->id, $this->perPage);
 
         return view('livewire.social.profile', [
             'isOwnProfile' => $isOwnProfile,
@@ -190,6 +186,7 @@ class Profile extends Component
             'stats' => [
                 'following' => $socialService->getFollowingCount($this->profileUser->id),
                 'followers' => $socialService->getFollowersCount($this->profileUser->id),
+                'completedGoals' => $this->profileUser->goals()->where('status', 'completed')->count(),
             ],
             'isAdmin' => Auth::user()->hasAnyRole(['Administrador', 'Suporte']),
         ]);

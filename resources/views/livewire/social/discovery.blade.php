@@ -74,10 +74,14 @@
                                         @ {{ $user->nickname ?: str_replace(' ', '_', strtolower($user->name)) }}</p>
                                 </div>
                             </a>
-                            <button wire:click="sendRequest({{ $user->id }})" wire:loading.attr="disabled"
-                                class="shrink-0 min-h-11 px-4 py-2 bg-primary text-[#111815] font-bold text-sm rounded-xl hover:scale-105 transition-transform">
-                                Adicionar
-                            </button>
+                            @if ($user->is_following)
+                                <span class="shrink-0 text-sm font-bold text-gray-600">Já adicionado</span>
+                            @else
+                                <button wire:click="sendRequest({{ $user->id }})" wire:loading.attr="disabled"
+                                    class="shrink-0 min-h-11 px-4 py-2 bg-primary text-[#111815] font-bold text-sm rounded-xl hover:scale-105 transition-transform">
+                                    Adicionar
+                                </button>
+                            @endif
                         </div>
                     @endforeach
                 @elseif($tab === 'sent')

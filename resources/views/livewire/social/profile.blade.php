@@ -75,7 +75,7 @@
                     <span class="text-gray-500 text-sm">Seguindo</span>
                 </div>
                 <div class="flex gap-1 items-center">
-                    <span class="font-bold">{{ $profileUser->goals_count ?: 0 }}</span>
+                    <span class="font-bold">{{ $stats['completedGoals'] }}</span>
                     <span class="text-gray-500 text-sm">Metas Batidas</span>
                 </div>
             </div>
@@ -243,14 +243,14 @@
                                         </div>
                                         <div class="flex-1 flex gap-2 items-center">
                                             <div class="flex-1">
-                                                <x-text-input wire:model.live="commentContent.{{ $post->id }}"
+                                                <x-text-input wire:model="commentContent.{{ $post->id }}"
                                                     wire:keydown.enter="submitComment({{ $post->id }})"
                                                     maxlength="500" aria-label="Comentário"
                                                     placeholder="Incentive com um comentário..."
                                                     class="h-10! text-xs! rounded-xl! shadow-sm" />
                                             </div>
                                             <button wire:click="submitComment({{ $post->id }})"
-                                                @disabled(empty($commentContent[$post->id] ?? ''))
+                                                :disabled="!$wire.commentContent[{{ $post->id }}]?.trim()" aria-label="Enviar comentário"
                                                 class="bg-primary size-10 rounded-xl flex items-center justify-center text-gray-900 transition-all hover:scale-105 active:scale-95 disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed"
                                                 wire:loading.attr="disabled"
                                                 wire:target="submitComment({{ $post->id }})">
@@ -272,6 +272,12 @@
                         <p class="text-gray-500 font-bold">Nenhum marco alcançado ainda.</p>
                     </div>
                 @endforelse
+
+                @if ($posts->hasMorePages())
+                    <div wire:key="more-after-{{ $posts->count() }}" x-intersect.margin.500px="$wire.loadMore()">
+                        <x-social.post-skeleton />
+                    </div>
+                @endif
             </div>
 
         </div>

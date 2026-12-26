@@ -48,14 +48,18 @@
                             src="{{ Auth::user()->avatar_url ?: 'https://ui-avatars.com/api/?name=' . urlencode(Auth::user()->name) }}" />
                     </div>
                     <form wire:submit.prevent="submitPost" class="w-full">
-                        <textarea wire:model.live="content"
+                        <textarea wire:model="content" maxlength="1000" aria-label="Texto da postagem"
                             class="w-full border-none focus:ring-1! focus:ring-primary! focus:border-primary! focus:outline-hidden! outline-hidden! text-sm font-bold resize-none p-0 placeholder-gray-400 rounded-sm transition-all"
                             placeholder="O que você conquistou hoje, {{ explode(' ', Auth::user()->name)[0] }}?" rows="2"></textarea>
                         @error('content')
                             <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                         @enderror
 
-                        @if ($image)
+                        @error('image')
+                            <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                        @enderror
+
+                        @if ($image?->isPreviewable())
                             <div
                                 class="relative mt-2 rounded-xl overflow-hidden border border-gray-200 aspect-video bg-gray-50">
                                 <img src="{{ $image->temporaryUrl() }}" alt="Preview"
@@ -80,7 +84,7 @@
                                     </span>
                                 </label>
                             </div>
-                            <button type="submit" wire:loading.attr="disabled" @disabled(empty($content) && empty($image))
+                            <button type="submit" wire:loading.attr="disabled" :disabled="!$wire.content.trim() && !$wire.image"
                                 class="bg-primary px-6 py-2 rounded-xl text-gray-900 font-black text-xs uppercase tracking-widest shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed">
                                 Postar
                             </button>
@@ -251,14 +255,14 @@
                                     </div>
                                     <div class="flex-1 flex gap-2 items-center">
                                         <div class="flex-1">
-                                            <x-text-input wire:model.live="commentContent.{{ $post->id }}"
+                                            <x-text-input wire:model="commentContent.{{ $post->id }}"
                                                 wire:keydown.enter="submitComment({{ $post->id }})"
                                                 maxlength="500" aria-label="Comentário"
                                                 placeholder="Mande um incentivo..."
                                                 class="h-10! text-xs! rounded-xl! shadow-sm" />
                                         </div>
                                         <button wire:click="submitComment({{ $post->id }})"
-                                            @disabled(empty($commentContent[$post->id] ?? ''))
+                                            :disabled="!$wire.commentContent[{{ $post->id }}]?.trim()" aria-label="Enviar comentário"
                                             class="bg-primary size-10 rounded-xl flex items-center justify-center text-gray-900 transition-all hover:scale-105 active:scale-95 disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed"
                                             wire:loading.attr="disabled"
                                             wire:target="submitComment({{ $post->id }})">
@@ -275,9 +279,10 @@
                 @endforeach
 
                 {{-- Infinite Scroll Indicator --}}
-                <div class="py-10 text-center" x-data x-intersect.margin.500px="$wire.loadMore()">
+                <div class="py-10 text-center">
                     @if ($posts->hasMorePages())
-                        <div class="flex flex-col items-center gap-4">
+                        <div wire:key="more-after-{{ $posts->count() }}" x-intersect.margin.500px="$wire.loadMore()"
+                            class="flex flex-col items-center gap-4">
                             <x-social.post-skeleton />
                             <div class="flex justify-center gap-2" wire:loading wire:target="loadMore">
                                 <div class="size-2 bg-primary rounded-full animate-bounce"></div>
@@ -290,7 +295,7 @@
                                 Carregando mais conquistas...
                             </span>
                         </div>
-                    @elseif ($posts->total() > 0)
+                    @elseif ($posts->isNotEmpty())
                         <span
                             class="text-xs font-bold text-gray-400 uppercase tracking-widest flex items-center justify-center gap-2">
                             <span class="material-symbols-outlined text-xs">done_all</span>
@@ -330,17 +335,11 @@
                                 </div>
                             </div>
 
-                            @if ($user->is_following)
-                                <span class="bg-gray-50 text-gray-400 p-1.5 rounded-lg">
-                                    <span class="material-symbols-outlined text-sm">how_to_reg</span>
-                                </span>
-                            @else
-                                <a href="{{ route('social.profile', $user->nickname ?: $user->id) }}"
-                                    class="p-1.5 rounded-lg transition-colors text-primary hover:bg-primary/10"
-                                    wire:navigate>
-                                    <span class="material-symbols-outlined text-sm">person_add</span>
-                                </a>
-                            @endif
+                            <a href="{{ route('social.profile', $user->nickname ?: $user->id) }}"
+                                class="p-1.5 rounded-lg transition-colors text-primary hover:bg-primary/10"
+                                aria-label="Ver perfil de {{ $user->name }}" wire:navigate>
+                                <span class="material-symbols-outlined text-sm">person_add</span>
+                            </a>
                         </div>
                     @endforeach
                     @if ($suggestions->isEmpty())

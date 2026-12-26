@@ -9,6 +9,8 @@ use App\Models\SocialPost;
 use App\Models\SocialPostLike;
 use App\Models\SocialPostComment;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Contracts\Pagination\Paginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -89,40 +91,39 @@ class SocialService
     public function acceptRequest(int $friendshipId): bool
     {
         try {
-            DB::beginTransaction();
+            return DB::transaction(function () use ($friendshipId): bool {
+                $friendship = Friendship::query()->findOrFail($friendshipId);
 
-            $friendship = Friendship::query()->findOrFail($friendshipId);
-            
-            if ($friendship->friend_id !== Auth::id()) {
-                return false;
-            }
+                if ($friendship->friend_id !== Auth::id()) {
+                    return false;
+                }
 
-            $friendship->update(['status' => 'accepted']);
-            
-            $this->checkAndAwardSocialBonus(Auth::id());
-            $this->checkAndAwardSocialBonus($friendship->user_id);
+                $friendship->update(['status' => 'accepted']);
 
-            DB::commit();
-            return true;
+                $this->checkAndAwardSocialBonus(Auth::id());
+                $this->checkAndAwardSocialBonus($friendship->user_id);
+
+                return true;
+            });
         } catch (\Exception $e) {
-            DB::rollBack();
             Log::error('Erro ao aceitar pedido de amizade: ' . $e->getMessage());
             return false;
         }
     }
 
     /**
-     * Recusa um convite de amizade.
-     */
-    /**
-     * Remove uma amizade pelo ID do usuário amigo.
+     * Desfaz a amizade, não importa quem convidou, ou cancela o convite que enviei.
      */
     public function removeFriend(int $friendId): bool
     {
         try {
-            return Friendship::query()
-                ->where('user_id', Auth::id())
-                ->where('friend_id', $friendId)
+            return (bool) Friendship::query()
+                ->where(function ($q) use ($friendId) {
+                    $q->where('user_id', Auth::id())->where('friend_id', $friendId);
+                })
+                ->orWhere(function ($q) use ($friendId) {
+                    $q->where('user_id', $friendId)->where('friend_id', Auth::id())->where('status', 'accepted');
+                })
                 ->delete();
         } catch (\Exception $e) {
             Log::error('Erro ao remover amigo: ' . $e->getMessage());
@@ -155,7 +156,7 @@ class SocialService
     public function getPendingRequests(): Collection
     {
         return Friendship::query()
-            ->with('user')
+            ->with('user.avatar')
             ->where('friend_id', Auth::id())
             ->where('status', 'pending')
             ->get();
@@ -167,7 +168,7 @@ class SocialService
     public function getSentRequests(): Collection
     {
         return Friendship::query()
-            ->with('friend')
+            ->with('friend.avatar')
             ->where('user_id', Auth::id())
             ->where('status', 'pending')
             ->get();
@@ -182,6 +183,7 @@ class SocialService
         $pattern = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $query) . '%';
 
         $users = User::query()
+            ->with('avatar')
             ->where('id', '!=', Auth::id())
             ->where(function ($q) use ($query, $pattern) {
                 $q->whereRaw("name like ? escape '!'", [$pattern])
@@ -205,27 +207,18 @@ class SocialService
     }
 
     /**
-     * Retorna sugestões de amigos (baseado em quem não é amigo ainda).
-     */
-    /**
      * Retorna sugestões de amigos baseadas na localização (cidade/estado).
      */
     public function getSuggestions(): \Illuminate\Support\Collection
     {
         $userId = Auth::id();
         $user = Auth::user();
-        
-        $friendIds = Friendship::query()
-            ->where('user_id', $userId)
-            ->orWhere('friend_id', $userId)
-            ->get()
-            ->flatMap(fn($f) => [$f->user_id, $f->friend_id])
-            ->unique()
-            ->toArray();
 
         return User::query()
+            ->with('avatar')
             ->where('id', '!=', $userId)
-            ->whereNotIn('id', $friendIds)
+            ->whereNotIn('id', Friendship::query()->select('friend_id')->where('user_id', $userId))
+            ->whereNotIn('id', Friendship::query()->select('user_id')->where('friend_id', $userId))
             ->when($user->city, function ($query) use ($user) {
                 $query->orderByRaw("CASE WHEN city = ? THEN 0 ELSE 1 END", [$user->city]);
             })
@@ -233,56 +226,30 @@ class SocialService
                 $query->orderByRaw("CASE WHEN state = ? THEN 0 ELSE 1 END", [$user->state]);
             })
             ->limit(10)
-            ->get()
-            ->each(function($u) use ($userId) {
-                $u->is_following = Friendship::where(function($q) use ($userId, $u) {
-                        $q->where('user_id', $userId)->where('friend_id', $u->id);
-                    })
-                    ->orWhere(function($q) use ($userId, $u) {
-                        $q->where('user_id', $u->id)->where('friend_id', $userId);
-                    })
-                    ->exists();
-            });
+            ->get();
     }
 
     /**
-     * Retorna o feed de atividades com suporte a Reverb.
+     * Posts do próprio usuário e dos amigos aceitos, menos os que ele ocultou.
+     *
+     * @return Paginator<int, SocialPost>
      */
-    public function getFeed(int $perPage = 5): array
+    public function getFeed(int $perPage): Paginator
     {
-        $userId = Auth::id();
-        $user = Auth::user();
+        return $this->paginatePosts(
+            SocialPost::query()
+                ->whereIn('user_id', $this->visibleAuthorIds())
+                ->whereDoesntHave('hides', fn ($query) => $query->where('user_id', Auth::id())),
+            $perPage,
+        );
+    }
 
-        // Tentar capturar IP se não estiver setado
-        if (!$user->last_ip) {
-            $user->update(['last_ip' => request()->ip()]);
-            // Aqui poderíamos disparar um Job para buscar a cidade via API externa
-            // Exemplo fictício para o teste sugerido pelo usuário:
-            if ($user->last_ip === '127.0.0.1' || strpos($user->last_ip, '192.168') === 0) {
-                 $user->update(['city' => 'Itapevi', 'state' => 'SP']);
-            }
-        }
-        
-        $hiddenPostIds = SocialPostHide::where('user_id', $userId)->pluck('post_id')->toArray();
-
-        $paginator = SocialPost::query()
-            ->with(['user', 'files', 'comments.user'])
-            ->withCount(['likes', 'comments'])
-            ->withExists(['likes as is_liked' => function($q) use ($userId) {
-                $q->where('user_id', $userId);
-            }])
-            ->whereIn('user_id', $this->visibleAuthorIds())
-            ->whereNotIn('id', $hiddenPostIds)
-            ->latest()
-            ->paginate($perPage);
-
-        return [
-            'items' => $paginator->items(),
-            'hasMore' => $paginator->hasMorePages(),
-            'nextPage' => $paginator->currentPage() + 1,
-            'total' => $paginator->total(),
-            'paginator' => $paginator
-        ];
+    /**
+     * @return Paginator<int, SocialPost>
+     */
+    public function getPostsOf(int $authorId, int $perPage): Paginator
+    {
+        return $this->paginatePosts(SocialPost::query()->where('user_id', $authorId), $perPage);
     }
 
     /**
@@ -383,6 +350,7 @@ class SocialService
     public function getFriendRanking(): Collection
     {
         return User::query()
+            ->with('avatar')
             ->whereIn('id', $this->visibleAuthorIds())
             ->withSum('experiences', 'amount')
             ->orderByDesc('experiences_sum_amount')
@@ -571,6 +539,21 @@ class SocialService
         } catch (\Exception $e) {
             Log::error('Erro ao verificar/conceder bônus social: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * A página é sempre a primeira: rolar aumenta o tamanho dela.
+     *
+     * @return Paginator<int, SocialPost>
+     */
+    private function paginatePosts(Builder $posts, int $perPage): Paginator
+    {
+        return $posts
+            ->with(['user.avatar', 'files', 'comments.user.avatar'])
+            ->withCount(['likes', 'comments'])
+            ->withExists(['likes as is_liked' => fn ($query) => $query->where('user_id', Auth::id())])
+            ->latest()
+            ->simplePaginate($perPage, page: 1);
     }
 
     private function isPostVisible(int $postId): bool
