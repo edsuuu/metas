@@ -1,6 +1,6 @@
 <div>
     <h1 class="page-title">Digite o código</h1>
-    <p class="mt-2 text-muted">Enviamos um código de acesso para <strong class="break-all text-ink">{{ $email }}</strong>.</p>
+    <p class="mt-2 text-muted">Enviamos um código de acesso para <strong class="wrap-anywhere text-ink">{{ $email }}</strong>.</p>
 
     <form wire:submit="submit" class="mt-8 space-y-5">
         <div>

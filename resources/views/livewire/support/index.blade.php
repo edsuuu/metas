@@ -13,7 +13,7 @@
                     </p>
                     <p class="mt-6 rounded-xl bg-primary-soft p-5">
                         Protocolo
-                        <strong class="block text-2xl font-extrabold break-all">{{ $protocol }}</strong>
+                        <strong class="block text-2xl font-extrabold wrap-anywhere">{{ $protocol }}</strong>
                     </p>
                     <x-secondary-button wire:click="sendNew" class="mt-6">Enviar nova mensagem</x-secondary-button>
                 </div>

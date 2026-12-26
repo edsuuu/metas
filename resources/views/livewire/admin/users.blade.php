@@ -28,7 +28,7 @@
                                     <x-avatar :user="$user" class="size-10 text-base" />
                                     <span class="min-w-0">
                                         <span class="block font-bold">{{ $user->name }}</span>
-                                        <span class="block text-sm break-all text-muted">{{ $user->email }}</span>
+                                        <span class="block text-sm wrap-anywhere text-muted">{{ $user->email }}</span>
                                     </span>
                                 </span>
                             </td>
@@ -48,7 +48,7 @@
                         <x-avatar :user="$user" class="size-11 text-lg" />
                         <div class="min-w-0">
                             <p class="font-bold">{{ $user->name }}</p>
-                            <p class="text-sm break-all text-muted">{{ $user->email }}</p>
+                            <p class="text-sm wrap-anywhere text-muted">{{ $user->email }}</p>
                         </div>
                     </div>
                     <p class="mt-3 flex flex-wrap gap-x-5 border-t border-line pt-3 text-sm text-muted">

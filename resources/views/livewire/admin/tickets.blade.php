@@ -2,7 +2,7 @@
     <div class="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <h1 class="page-title">Chamados</h1>
         <x-text-input wire:model.live.debounce.300ms="search" type="search" aria-label="Buscar chamados"
-            placeholder="Protocolo, nome, e-mail ou assunto" class="md:w-96!" />
+            placeholder="Protocolo, nome ou assunto" class="md:w-96!" />
     </div>
 
     @if ($tickets->isEmpty())
@@ -32,7 +32,7 @@
                             </td>
                             <td class="px-5 py-2 break-words">
                                 {{ $ticket->name }}
-                                <span class="block text-sm break-all text-muted">{{ $ticket->email }}</span>
+                                <span class="block text-sm wrap-anywhere text-muted">{{ $ticket->email }}</span>
                             </td>
                             <td class="px-5 py-2 whitespace-nowrap text-muted">{{ $ticket->created_at->format('d/m/Y') }}</td>
                             <td class="px-5 py-2"><span class="tag {{ $ticket->status_color }}">{{ $ticket->status_label }}</span></td>
@@ -52,7 +52,7 @@
                         </span>
                         <span class="mt-3 block text-lg leading-snug font-bold">{{ $ticket->subject }}</span>
                         <span class="mt-1 block">{{ $ticket->name }}</span>
-                        <span class="block text-sm break-all text-muted">{{ $ticket->email }}</span>
+                        <span class="block text-sm wrap-anywhere text-muted">{{ $ticket->email }}</span>
                         <span class="block text-sm text-muted">{{ $ticket->protocol }}</span>
                     </a>
                 </li>

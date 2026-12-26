@@ -20,8 +20,8 @@
                 </div>
             </dl>
 
-            <div class="mt-5 flex flex-col gap-3 sm:flex-row">
-                <button type="button" class="btn btn-primary" x-show="subStatus !== 'denied'" x-on:click="subscribe()"
+            <div x-show="subStatus !== 'denied'" class="mt-5 flex flex-col gap-3 sm:flex-row">
+                <button type="button" class="btn btn-primary" x-on:click="subscribe()"
                     :disabled="isSubscribing || !configured"
                     x-text="isSubscribing ? 'Processando...' : (subStatus === 'subscribed' ? 'Inscrever de novo' : 'Inscrever')">Inscrever</button>
                 <button type="button" class="btn btn-secondary" x-show="subStatus === 'subscribed'" x-on:click="sendTest()"
@@ -42,7 +42,7 @@
                 isSubscribing: false,
                 sending: false,
                 message: '',
-                msgType: 'info',
+                msgType: 'error',
 
                 init() {
                     this.checkSubscription();

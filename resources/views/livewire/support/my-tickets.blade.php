@@ -18,7 +18,7 @@
             </div>
         </div>
     @else
-        <p class="mt-2 text-muted">Chamados de <strong class="break-all text-ink">{{ $email }}</strong></p>
+        <p class="mt-2 text-muted">Chamados de <strong class="wrap-anywhere text-ink">{{ $email }}</strong></p>
 
         <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-between">
             <x-text-input wire:model.live.debounce.300ms="search" type="search" aria-label="Buscar por protocolo"
@@ -35,7 +35,7 @@
                             class="grid gap-2 p-4 transition-colors hover:bg-paper sm:px-6 md:grid-cols-[1fr_auto_auto] md:items-center md:gap-8">
                             <span class="min-w-0">
                                 <span class="block text-lg font-bold">{{ $ticket['subject'] }}</span>
-                                <span class="block text-sm break-all text-muted">{{ $ticket['protocol'] }}</span>
+                                <span class="block text-sm wrap-anywhere text-muted">{{ $ticket['protocol'] }}</span>
                             </span>
                             <span class="text-sm text-muted">{{ $ticket['created_at_formatted'] }}</span>
                             <span class="tag justify-self-start {{ $ticket['status_color'] }}">{{ $ticket['status_label'] }}</span>

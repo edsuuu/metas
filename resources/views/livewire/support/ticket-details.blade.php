@@ -11,7 +11,7 @@
             <dl class="mt-5 divide-y divide-line border-y border-line">
                 <div class="py-3">
                     <dt class="text-sm text-muted">Protocolo</dt>
-                    <dd class="font-bold break-all">{{ $ticket['protocol'] }}</dd>
+                    <dd class="font-bold wrap-anywhere">{{ $ticket['protocol'] }}</dd>
                 </div>
                 <div class="py-3">
                     <dt class="text-sm text-muted">Aberto em</dt>
