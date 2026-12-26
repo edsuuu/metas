@@ -85,3 +85,35 @@ Cada item: opções, escolha, motivo.
 - Opções: corrigir; listar.
 - Escolha: listar em "Pendências para o dono", no plano.
 - Motivo: verificação de e-mail, contagem de seguidores, visibilidade de posts e ganho de XP são escolhas de produto.
+
+## 15. Prova dos defeitos de interação
+
+- A primeira execução de `telas.yml` teve só o workflow, os dados e a spec: 47 falhas e 1 aprovado em cada navegador (Chromium, Firefox e WebKit).
+- Aviso: "Tarefa atualizada!" não apareceu. O aviso de ofensiva no painel apareceu, porque só o painel usava o evento que o componente escutava.
+- Modal: excluir meta, editar post (feed e perfil), denunciar e abrir foto não abriram. O defeito é real no navegador, então `x-modelable` fica.
+- Também falharam o botão de comentários do perfil e o "Sair" da tela de confirmar senha.
+- Toda tela falhou por erro no console: o Pusher exige a chave do Reverb. Rolagem lateral em 320 px: Explorar e Segurança.
+
+## 16. Ações de post no Feed e no Perfil
+
+- Opções: repetir os métodos novos e os modais nas duas telas; juntar num trait e numa view.
+- Escolha: trait `ManagesPosts` e a view `livewire.social.post-modals`.
+- Motivo: os dois lados eram cópias com os mesmos defeitos; com um lugar só, saem mais linhas do que entram.
+
+## 17. Botão de comentários
+
+- Opções: `toggleComments` no servidor; mostrar e esconder com Alpine.
+- Escolha: Alpine nas duas telas, com os comentários abertos ao carregar, como já era.
+- Motivo: no Feed o método existia e não mudava nada na tela; no Perfil nem existia. Esconder texto já carregado não precisa ir ao servidor.
+
+## 18. Aviso que atravessa redirecionamento
+
+- Opções: disparar o evento antes de redirecionar; gravar `toast` na sessão.
+- Escolha: sessão, lida uma vez pelo componente. Vale para criar, editar, desativar e excluir meta e para a senha redefinida.
+- Motivo: o evento morre com a página antiga.
+
+## 19. Favicon
+
+- Opções: `favicon.ico`; `favicon.svg`.
+- Escolha: `favicon.svg`.
+- Motivo: `public/favicon.ico` tem 0 byte.
