@@ -37,12 +37,12 @@ const USER_SCREENS = {
     'pedidos-recebidos': '/social?tab=received',
     'perfil-proprio': '/social/perfil',
     'perfil-de-amigo': '/social/perfil/bruno_teste',
+    'perfil-sem-amizade': '/social/perfil/davi_sugestao',
     'editar-perfil': '/perfil',
     'verificar-email': '/verificar-email',
     'confirmar-senha': '/confirmar-senha',
     'trocar-senha': '/senha',
     'suporte-chamados': '/suporte/meus-chamados',
-    'suporte-codigo': '/suporte/verificar-acesso',
     'suporte-chamado': '/suporte/chamado/EV-teste-1',
 };
 
@@ -124,6 +124,17 @@ test.describe('telas', () => {
     for (const [name, path] of Object.entries(PUBLIC_SCREENS)) {
         test(`visitante: ${name}`, ({ page, browserName }) => checkScreen(page, browserName, name, path));
     }
+
+    test('visitante: suporte-codigo', async ({ page, browserName }) => {
+        await page.goto('/suporte/meus-chamados');
+        await page.getByRole('textbox', { name: 'E-mail' }).fill('visitante@example.test');
+        await page.getByRole('button', { name: 'Buscar Chamados' }).click();
+        await page.waitForURL('**/suporte/verificar-acesso');
+        await page.getByRole('textbox', { name: 'Código de 6 dígitos' }).fill('000000');
+        await page.getByRole('button', { name: 'Confirmar Acesso' }).click();
+        await expect(page.getByText('Código inválido.')).toBeVisible();
+        await checkScreen(page, browserName, 'suporte-codigo', '/suporte/verificar-acesso');
+    });
 
     for (const [name, path] of Object.entries(USER_SCREENS)) {
         test(`usuário: ${name}`, async ({ page, browserName }) => {
@@ -241,6 +252,16 @@ test.describe('interação', () => {
         await post.getByRole('button', { name: /chat_bubble|comentários/i }).click();
         await expect(comment).toBeHidden();
         expect(consoleErrors).toEqual([]);
+    });
+
+    test('comentar em post de amigo', async ({ page }) => {
+        const post = page.locator('article', { hasText: 'Primeira trilha' });
+
+        await page.goto('/social/feed');
+        await post.getByRole('textbox', { name: 'Comentário' }).fill('Parabéns pela subida!');
+        await post.getByRole('textbox', { name: 'Comentário' }).press('Enter');
+        await expect(page.getByText('Incentivo enviado!')).toBeVisible();
+        await expect(post.getByText('Parabéns pela subida!')).toBeVisible();
     });
 
     test('Sair funciona na tela de confirmar senha', async ({ page }) => {

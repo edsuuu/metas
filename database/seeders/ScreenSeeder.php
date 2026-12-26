@@ -33,13 +33,14 @@ final class ScreenSeeder extends Seeder
         $climber = $this->createUser('Ana Exemplo', 'ana_exemplo');
         $friend = $this->createUser('Bruno Teste', 'bruno_teste');
         $requester = $this->createUser('Carla Modelo', 'carla_modelo');
-        $this->createUser('Davi Sugestão', 'davi_sugestao');
+        $stranger = $this->createUser('Davi Sugestão', 'davi_sugestao');
         $admin = $this->createUser('Equipe Everest', 'equipe_everest');
         $admin->assignRole('Administrador');
 
         $this->createGoals($climber);
         $this->createSocial($climber, $friend, $requester);
         $this->createTicket($climber, $admin);
+        SocialPost::create(['user_id' => $stranger->id, 'content' => 'Começando a treinar para a serra.']);
     }
 
     private function createUser(string $name, string $nickname): User
