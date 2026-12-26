@@ -116,7 +116,7 @@ Cada item: opções, escolha, motivo.
 
 - Opções: `favicon.ico`; `favicon.svg`.
 - Escolha: `favicon.svg`.
-- Motivo: `public/favicon.ico` tem 0 byte.
+- Motivo: `public/favicon.ico` tinha 0 byte. Ele agora traz o mesmo desenho em 16, 32, 48 e 256 px, para o aviso do celular e para quem pede esse endereço direto.
 
 ## 20. Interação com post de quem não é amigo
 
@@ -347,3 +347,9 @@ Cada item: opções, escolha, motivo.
 
 - Escolha: um trabalho a mais em `telas.yml` roda a suíte em MySQL 8.4, só em `work/**`.
 - Motivo: trava de linha, comparação de texto e a migration não aparecem em sqlite.
+
+## 57. Tela de conquistas
+
+- Opções: ligar a tela; apagar.
+- Escolha: apagar a classe, as duas telas e a rota comentada.
+- Motivo: nenhuma rota, link ou texto do app levava a ela, e só havia dados de exemplo: nível, distintivos e ranking inventados.

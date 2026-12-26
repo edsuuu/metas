@@ -97,8 +97,6 @@ São promessas públicas sem comprovação no código. Enquanto não forem confi
 - Fotos de postagens e contas excluídas antes desta versão deixam de abrir, mas continuam no disco do servidor.
 - Alguns usuários podem ter "Itapevi/SP" gravado por engano como cidade. O app parou de gravar; o que já está no banco continua valendo nas sugestões.
 - Metas criadas no mesmo segundo podem trocar de ordem na lista.
-- `public/favicon.ico` está vazio; as telas usam `favicon.svg`.
-- `Achievements` (classe e tela) está fora das rotas e tem só dados de exemplo.
 - `tightenco/ziggy`, `laravel/sanctum` e `axios` parecem sem uso.
 
 ### Não testado
