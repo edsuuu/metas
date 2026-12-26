@@ -1,0 +1,60 @@
+name: Página
+
+# Prova da página do projeto (page/). Não publica nada: quem publica é o pages.yml.
+on:
+  push:
+    branches: ['work/page']
+  pull_request:
+    paths: ['page/**', 'tests/pagina/**', '.github/workflows/pagina.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pagina-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pagina:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # Como no telas.yml, o Playwright não entra no package.json.
+      - name: Playwright
+        run: |
+          npm i --no-save --no-audit --no-fund @playwright/test@1 @axe-core/playwright@4
+          npx playwright install --with-deps ${{ matrix.browser }}
+
+      # O GitHub Pages serve em /metas/; aqui também, para pegar caminho absoluto.
+      - name: Servidor
+        run: |
+          mkdir _site
+          cp -R page _site/metas
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory _site > /dev/null 2>&1 &
+          curl --silent --fail --output /dev/null --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:8080/metas/
+
+      - name: Página
+        run: npx playwright test tests/pagina/ --browser=${{ matrix.browser }} --workers=2 --reporter=list
+
+      - name: Fotos
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pagina-${{ matrix.browser }}
+          path: |
+            fotos
+            test-results
+          if-no-files-found: ignore
+          retention-days: 14
