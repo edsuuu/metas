@@ -315,3 +315,35 @@ Cada item: opções, escolha, motivo.
 - Opções: colunas de texto do CSS, que encaixam os cartões; grade.
 - Escolha: grade.
 - Motivo: no Safari o cartão do topo da segunda coluna descia alguns pixels, e nas colunas a ordem de leitura vai para baixo antes de ir para o lado.
+
+## 51. Chamados de quem está logado
+
+- Opções: exigir e-mail confirmado no app inteiro; pedir o código só nos chamados.
+- Escolha: só nos chamados. Conta com e-mail confirmado (pelo Google ou pelo link) entra direto; as outras recebem o código, com o e-mail já preenchido. A atualização ao vivo da conversa segue a mesma regra.
+- Motivo: o chamado é ligado ao e-mail, e o caminho por código já existia. O resto do app continua sem exigir confirmação.
+
+## 52. De quem é o chamado
+
+- Escolha: `SupportTicket::belongsToEmail`, usado na lista, na conversa e no canal ao vivo. Ignora maiúsculas e respeita acentos.
+- Motivo: cada lugar comparava de um jeito, e o MySQL trata "ã" e "a" como iguais.
+
+## 53. Concluir meta em duas abas
+
+- Escolha: ler a meta com a linha travada, dentro da transação, no painel e no detalhe.
+- Motivo: é o que `confirmStreak` do painel já faz; os 500 XP e a postagem saem uma vez só.
+
+## 54. Foto depois da exclusão
+
+- Opções: só parar de servir; só apagar; as duas coisas.
+- Escolha: as duas. Excluir postagem ou conta apaga as fotos, inclusive os anexos de chamado da conta, e o endereço de um arquivo sem dono responde 404. O arquivo sai do disco só quando a transação termina.
+- Motivo: o 404 também vale para o que já foi excluído antes desta versão, sem mexer nos dados. Um erro no meio da exclusão não deixa postagem sem foto.
+
+## 55. Textos legais
+
+- Escolha: saíram gráficos de desempenho, fuso horário e aplicativos móveis. No lugar do fuso, o texto diz que o lembrete usa o histórico das ofensivas.
+- Motivo: segue a decisão 10; o código não tem nenhum dos três.
+
+## 56. Testes em MySQL
+
+- Escolha: um trabalho a mais em `telas.yml` roda a suíte em MySQL 8.4, só em `work/**`.
+- Motivo: trava de linha, comparação de texto e a migration não aparecem em sqlite.

@@ -70,17 +70,19 @@ Um arquivo só: `resources/css/app.css` (tokens em `@theme`, mais as poucas clas
 
 - Juntar logo: os consertos já aparecem na branch pública e a produção ainda roda a versão antiga.
 - A mudança sem commit na cópia do dono, a faixa amarela no topo de `resources/views/livewire/home.blade.php`, conflita com esta branch, que reescreveu o arquivo. A faixa já está na versão nova, então a mudança local pode ser descartada.
-- Existe uma migration nova, que só deixa `support_ticket_replies.user_id` aceitar nulo. Rodou em SQLite; em MySQL não foi testada. O deploy segue mesmo quando a migration falha, então confira o log do passo "Migrations". Desfazer essa migration falha se já houver resposta de visitante gravada.
+- Existe uma migration nova, que só deixa `support_ticket_replies.user_id` aceitar nulo. Rodou em SQLite e em MySQL 8.4, no Actions, com o banco vazio. O deploy segue mesmo quando a migration falha, então confira o log do passo "Migrations". Desfazer essa migration falha se já houver resposta de visitante gravada.
 - Rodar `php artisan queue:restart` depois de publicar, porque o deploy não reinicia a fila.
 
 ### Confirmar se é verdade
 
-- Páginas legais: ISO 27001 e SOC 2, WAF, TLS 1.3, backup a cada 15 minutos em três regiões, 99,9% de disponibilidade, exportação em .JSON, exclusão em 30 dias, aplicativos móveis e a data de 24 de maio de 2024.
+São promessas públicas sem comprovação no código. Enquanto não forem confirmadas, o mais seguro é tirar.
+
+- Páginas legais: ISO 27001 e SOC 2, WAF, TLS 1.3, backup a cada 15 minutos em três regiões, 99,9% de disponibilidade, exportação em .JSON, exclusão em 30 dias e a data de 24 de maio de 2024.
 - Caixas de e-mail de suporte, privacidade, segurança e jurídico citadas nas telas: se não existirem, ninguém recebe o pedido.
 
 ### Regras que ficaram como estavam
 
-- A verificação de e-mail não é exigida.
+- A verificação de e-mail não é exigida para usar o app; só os chamados pedem o código de quem não confirmou.
 - Conta criada pelo Google não tem senha: não consegue trocar a senha nem excluir a própria conta.
 - Meta desativada não pode ser reativada pela tela.
 - "Seguidores" conta pedido pendente, e qualquer pessoa logada vê as postagens de qualquer perfil.
@@ -92,6 +94,7 @@ Um arquivo só: `resources/css/app.css` (tokens em `@theme`, mais as poucas clas
 
 ### Dados e sobras
 
+- Fotos de postagens e contas excluídas antes desta versão deixam de abrir, mas continuam no disco do servidor.
 - Alguns usuários podem ter "Itapevi/SP" gravado por engano como cidade. O app parou de gravar; o que já está no banco continua valendo nas sugestões.
 - Metas criadas no mesmo segundo podem trocar de ordem na lista.
 - `public/favicon.ico` está vazio; as telas usam `favicon.svg`.
@@ -100,4 +103,4 @@ Um arquivo só: `resources/css/app.css` (tokens em `@theme`, mais as poucas clas
 
 ### Não testado
 
-MySQL, envio real de e-mail, Reverb, notificação do navegador e login real com o Google.
+Envio real de e-mail, Reverb, notificação do navegador e login real com o Google.
