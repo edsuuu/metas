@@ -1,0 +1,91 @@
+name: Telas
+
+# Só em branch de trabalho: a main publica no servidor (deploy.yml).
+on:
+  push:
+    branches: ['work/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: telas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  telas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+
+    env:
+      APP_NAME: Everest
+      APP_ENV: local
+      APP_DEBUG: 'false'
+      APP_URL: http://127.0.0.1:8000
+      APP_LOCALE: pt_BR
+      APP_FALLBACK_LOCALE: pt_BR
+      DB_CONNECTION: sqlite
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: log
+      BROADCAST_CONNECTION: log
+      PHP_CLI_SERVER_WORKERS: 4
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Dependências e build
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Banco e dados de teste
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --seed --seeder=ScreenSeeder
+
+      # O package.json não muda: o deploy roda npm ci e não deve baixar navegador.
+      - name: Playwright
+        run: |
+          npm i --no-save --no-audit --no-fund @playwright/test@1
+          npx playwright install --with-deps ${{ matrix.browser }}
+
+      # Sem --no-reload o serve ignora as variáveis do job e usa um processo só.
+      - name: Servidor
+        run: |
+          php artisan serve --host=127.0.0.1 --port=8000 --no-reload > storage/logs/serve.log 2>&1 &
+          curl --silent --fail --output /dev/null --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/up
+
+      - name: Telas
+        run: npx playwright test tests/telas --browser=${{ matrix.browser }} --workers=1 --reporter=list
+
+      - name: Fotos e registros
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: telas-${{ matrix.browser }}
+          path: |
+            fotos
+            test-results
+            storage/logs/laravel.log
+          if-no-files-found: ignore
+          retention-days: 14
