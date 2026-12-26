@@ -33,8 +33,8 @@
         </div>
     </section>
 
-    <div class="mt-8 grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
-        <aside class="space-y-6 lg:order-2 lg:col-span-4">
+    <div class="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,680px)_minmax(18rem,1fr)] lg:gap-10">
+        <aside class="space-y-6 lg:order-2">
             <section class="card overflow-hidden">
                 <div class="px-5 pt-5">
                     <h2 class="section-title">Nível {{ $xpInfo['level'] }}</h2>
@@ -61,7 +61,7 @@
             </ul>
         </aside>
 
-        <section class="lg:order-1 lg:col-span-8">
+        <section class="lg:order-1">
             <div class="mx-auto max-w-[680px] space-y-6">
                 <h2 class="section-title">Postagens</h2>
 

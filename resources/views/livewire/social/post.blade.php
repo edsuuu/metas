@@ -53,15 +53,15 @@
 
     <div class="flex items-center gap-1 px-2 pt-2 sm:px-3">
         <button type="button" wire:click="toggleLike({{ $post->id }})" @disabled(!$canInteract)
-            aria-pressed="{{ $post->is_liked ? 'true' : 'false' }}" aria-label="Curtir, {{ $post->likes_count }} {{ $post->likes_count === 1 ? 'curtida' : 'curtidas' }}"
+            aria-pressed="{{ $post->is_liked ? 'true' : 'false' }}"
             @class(['btn btn-quiet', 'text-danger' => $post->is_liked])>
             <span @class(['icon', 'icon-fill' => $post->is_liked]) aria-hidden="true">favorite</span>
-            {{ $post->likes_count }}
+            {{ $post->likes_count }}<span class="sr-only"> {{ $post->likes_count === 1 ? 'curtida' : 'curtidas' }}</span>
         </button>
         <button type="button" x-on:click="commentsOpen = !commentsOpen" :aria-expanded="commentsOpen" aria-expanded="true"
-            aria-label="Comentários ({{ $post->comments_count }})" class="btn btn-quiet">
+            class="btn btn-quiet">
             <span class="icon" aria-hidden="true">chat_bubble</span>
-            {{ $post->comments_count }}
+            {{ $post->comments_count }}<span class="sr-only"> {{ $post->comments_count === 1 ? 'comentário' : 'comentários' }}</span>
         </button>
     </div>
 

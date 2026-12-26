@@ -1,10 +1,10 @@
 <div class="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
     <div class="lg:col-span-8">
         <h1 class="page-title">Explorar</h1>
-        <p class="mt-2 text-muted">Encontre amigos para dividir a subida.</p>
+        <p class="mt-2 text-muted">Encontre amigos por nome, apelido ou e-mail completo.</p>
 
         <x-text-input type="search" wire:model.live.debounce.300ms="search" class="mt-6"
-            aria-label="Buscar amigos" placeholder="Nome, apelido ou e-mail completo" />
+            aria-label="Buscar amigos" placeholder="Nome, apelido ou e-mail" />
 
         <div class="mt-4 grid grid-cols-3 border-b border-line" role="group" aria-label="Listas">
             @foreach ([

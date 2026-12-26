@@ -77,10 +77,9 @@
                     <button type="button" wire:click="toggleLike({{ $fullscreenPost->id }})"
                         @disabled(! ($canInteract ?? true))
                         aria-pressed="{{ $fullscreenPost->is_liked ? 'true' : 'false' }}"
-                        aria-label="Curtir, {{ $fullscreenPost->likes_count }} {{ $fullscreenPost->likes_count === 1 ? 'curtida' : 'curtidas' }}"
                         @class(['btn btn-quiet', 'text-danger' => $fullscreenPost->is_liked])>
                         <span @class(['icon', 'icon-fill' => $fullscreenPost->is_liked]) aria-hidden="true">favorite</span>
-                        {{ $fullscreenPost->likes_count }}
+                        {{ $fullscreenPost->likes_count }}<span class="sr-only"> {{ $fullscreenPost->likes_count === 1 ? 'curtida' : 'curtidas' }}</span>
                     </button>
                 </div>
 
