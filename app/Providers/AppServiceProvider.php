@@ -11,6 +11,8 @@ use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Events\Lockout;
 use App\Listeners\LogSecurityEvent;
+use Livewire\Livewire;
+use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 use URL;
 
 class AppServiceProvider extends ServiceProvider
@@ -42,6 +44,8 @@ class AppServiceProvider extends ServiceProvider
             Logout::class,
             Lockout::class,
         ], LogSecurityEvent::class);
+
+        Livewire::addPersistentMiddleware(RoleOrPermissionMiddleware::class);
 
         Password::defaults(function () {
             return Password::min(8)
