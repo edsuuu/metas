@@ -60,8 +60,8 @@
                         return;
                     }
                     try {
-                        const reg = await navigator.serviceWorker.ready;
-                        const sub = await reg.pushManager.getSubscription();
+                        const reg = await navigator.serviceWorker.getRegistration();
+                        const sub = await reg?.pushManager.getSubscription();
                         this.subStatus = sub ? 'subscribed' : 'not-subscribed';
                     } catch {
                         this.subStatus = 'not-subscribed';
