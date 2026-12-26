@@ -35,7 +35,7 @@ class CreateEdit extends Component
             $this->isEditing = true;
 
             $this->title = $this->goal->title;
-            $this->category = $this->goal->category;
+            $this->category = (string) $this->goal->category;
             $this->is_streak_enabled = $this->goal->is_streak_enabled;
             $this->deadline = $this->goal->deadline ? $this->goal->deadline->format('Y-m-d') : '';
             $this->micro_tasks = $this->goal->microTasks->map(fn($t) => ['title' => $t->title])->toArray();
@@ -53,7 +53,7 @@ class CreateEdit extends Component
                     return $query->where('user_id', Auth::id());
                 })->ignore($this->goal?->id),
             ],
-            'category' => 'required|string',
+            'category' => ['required', Rule::in(['saude', 'financeiro', 'carreira', 'pessoal'])],
             'is_streak_enabled' => [
                 'boolean',
                 function ($attribute, $value, $fail) {
@@ -66,7 +66,7 @@ class CreateEdit extends Component
                     }
                 }
             ],
-            'deadline' => 'nullable|date|after_or_equal:today',
+            'deadline' => ['nullable', 'date', Rule::when($this->hasNewDeadline(), 'after_or_equal:today')],
             'micro_tasks' => [
                 'nullable',
                 'array',
@@ -80,7 +80,7 @@ class CreateEdit extends Component
                     }
                 }
             ],
-            'micro_tasks.*.title' => 'required|string',
+            'micro_tasks.*.title' => 'required|string|max:255',
         ];
     }
 
@@ -90,6 +90,7 @@ class CreateEdit extends Component
             'title' => 'título',
             'category' => 'categoria',
             'is_streak_enabled' => 'habilitar ofensiva',
+            'deadline' => 'prazo',
             'micro_tasks' => 'micro-tarefas',
             'micro_tasks.*.title' => 'título da micro-tarefa',
         ];
@@ -163,15 +164,9 @@ class CreateEdit extends Component
 
             if ($this->isEditing) {
                 $this->goal->update($data);
-                $this->goal->microTasks()->delete();
-                if (!empty($this->micro_tasks)) {
-                    $this->goal->microTasks()->createMany($this->micro_tasks);
-                }
+                $this->syncMicroTasks($this->goal);
             } else {
-                $goal = Goal::query()->create($data);
-                if (!empty($this->micro_tasks)) {
-                    $goal->microTasks()->createMany($this->micro_tasks);
-                }
+                $this->syncMicroTasks(Goal::query()->create($data));
             }
 
             DB::commit();
@@ -185,6 +180,28 @@ class CreateEdit extends Component
             Log::error('Erro ao salvar meta: ' . $e->getMessage(), ['exception' => $e]);
             $this->dispatch('toast', message: 'Erro ao salvar meta.', type: 'error');
         }
+    }
+
+    private function hasNewDeadline(): bool
+    {
+        return $this->deadline !== (string) $this->goal?->deadline?->format('Y-m-d');
+    }
+
+    /**
+     * Casa as tarefas pelo título, como a regra de repetidas, para não perder as concluídas.
+     */
+    private function syncMicroTasks(Goal $goal): void
+    {
+        $currentTasks = $goal->microTasks()->get()->keyBy(fn (MicroTask $task): string => mb_strtolower($task->title));
+        $keptIds = [];
+
+        foreach (array_column($this->micro_tasks, 'title') as $title) {
+            $task = $currentTasks->get(mb_strtolower($title)) ?? $goal->microTasks()->make();
+            $task->fill(['title' => $title])->save();
+            $keptIds[] = $task->id;
+        }
+
+        $goal->microTasks()->whereKeyNot($keptIds)->delete();
     }
 
     public function render(): \Illuminate\View\View

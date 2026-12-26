@@ -82,6 +82,9 @@
                                 <option value="carreira">🚀 Carreira</option>
                                 <option value="pessoal">🧠 Pessoal</option>
                             </select>
+                            @error('category')
+                                <p class="text-red-600 text-sm font-bold">{{ $message }}</p>
+                            @enderror
                         </div>
                         <div class="col-span-1 md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
                             <!-- Streak Option -->
@@ -158,7 +161,7 @@
                                     class="flex-grow bg-white rounded-xl px-4 h-12 flex items-center border {{ $errors->has('new_task_title') ? 'border-red-500' : 'border-gray-200' }} focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all">
                                     <input wire:model="new_task_title"
                                         class="w-full bg-transparent border-none focus:ring-0 p-0 text-sm text-[#111815] placeholder:text-gray-400"
-                                        placeholder="Ex: Abrir conta poupança..." type="text"
+                                        placeholder="Ex: Abrir conta poupança..." type="text" maxlength="255"
                                         wire:keydown.enter="addMicroTask" />
                                 </div>
                                 <button type="button" wire:click="addMicroTask"
@@ -207,7 +210,7 @@
                     </div>
                 @endif
 
-                @if ($errors->has('is_streak_enabled') || $errors->has('micro_tasks') || $errors->has('deadline'))
+                @if ($errors->has('is_streak_enabled') || $errors->has('micro_tasks') || $errors->has('micro_tasks.*') || $errors->has('deadline'))
                     <div
                         class="mt-6 p-4 bg-red-50 border border-red-200 rounded-2xl flex items-center gap-3 text-red-600">
                         <span class="material-symbols-outlined">error</span>
@@ -216,6 +219,9 @@
                                 <p class="text-sm font-bold">{{ $message }}</p>
                             @enderror
                             @error('micro_tasks')
+                                <p class="text-sm font-bold">{{ $message }}</p>
+                            @enderror
+                            @error('micro_tasks.*')
                                 <p class="text-sm font-bold">{{ $message }}</p>
                             @enderror
                             @error('deadline')
