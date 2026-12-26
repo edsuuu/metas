@@ -117,3 +117,37 @@ Cada item: opções, escolha, motivo.
 - Opções: `favicon.ico`; `favicon.svg`.
 - Escolha: `favicon.svg`.
 - Motivo: `public/favicon.ico` tem 0 byte.
+
+## 20. Interação com post de quem não é amigo
+
+- Opções: recusar só no servidor; recusar no servidor e esconder na tela.
+- Escolha: as duas coisas. No perfil de quem não é amigo saem os campos de comentário e a denúncia, o botão de curtir fica desligado e um texto explica o motivo.
+- Motivo: a regra é a mesma do feed (autor ou amigo aceito) e um botão que só devolve erro engana. A equipe continua podendo excluir.
+
+## 21. Suporte por código
+
+- Opções: um campo de e-mail para pedido e verificado; campos separados.
+- Escolha: separados. O pedido fica em `support_pending_email` e só vira `support_email` com o código certo. São 5 erros e 3 envios por e-mail a cada 10 minutos.
+- Motivo: pedir um código não pode mudar quem já foi verificado. Pedir outro código não zera a contagem de erros.
+
+## 22. Cadastro pelo Google
+
+- Opções: confiar no formulário; reler a sessão ao gravar.
+- Escolha: reler a sessão, inclusive o e-mail. Se ela venceu, a tela volta ao cadastro comum, com senha.
+- Motivo: só a sessão guarda o que o Google confirmou.
+
+## 23. Apelido
+
+- Escolha: de 3 a 30 letras minúsculas sem acento, números e `_`, com ao menos uma letra. Maiúsculas digitadas viram minúsculas. Só vale para cadastro novo; apelidos existentes continuam iguais.
+- Motivo: o apelido vira endereço do perfil, e um só com números se confunde com o id.
+
+## 24. Arquivos
+
+- Opções: servir com o nome enviado pelo usuário; servir com o nome sorteado no disco.
+- Escolha: o do disco, com cache privado de um dia.
+- Motivo: as imagens aparecem na página, ninguém depende do nome, e ele não entra mais no cabeçalho.
+
+## 25. Comentário no Feed e no Perfil
+
+- Escolha: `submitComment` foi para o trait `ManagesPosts`, com limite de 500 caracteres e um só aviso ("Incentivo enviado!").
+- Motivo: eram duas cópias, e o limite precisava valer nas duas.
