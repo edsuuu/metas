@@ -69,7 +69,7 @@ h2 {
 
 h2 {
     font-size: clamp(3.25rem, 8.2vw, 7.5rem);
-    padding-bottom: 0.24em;
+    padding-bottom: 0.34em;
 }
 
 p {
@@ -221,6 +221,7 @@ figcaption {
     z-index: -1;
     inset: 0 0 auto;
     height: min(62rem, 110vh);
+    opacity: 0.75;
     background: var(--line);
     mask: url('media/contours.svg') center top / cover no-repeat;
 }
@@ -246,6 +247,11 @@ figcaption {
     text-decoration: none;
 }
 
+.top nav a {
+    justify-content: center;
+    min-width: 2.75rem;
+}
+
 .top nav a:hover {
     text-decoration: underline;
     text-decoration-color: var(--mark);
@@ -264,17 +270,17 @@ figcaption {
 
 .hero {
     display: grid;
-    padding-top: 0.75rem;
+    padding-top: 0.25rem;
 }
 
 .kicker {
     color: var(--ink-soft);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 600;
 }
 
 h1 {
-    padding: 0.06em 0 0.2em;
+    padding: 0.06em 0 0.26em;
     font-size: clamp(3.4rem, 17.4vw, 9rem);
     text-wrap: wrap;
 }
@@ -307,7 +313,7 @@ h1 .wide {
 }
 
 .hero-shot {
-    margin-top: 1.25rem;
+    margin-top: 1rem;
 }
 
 .notice {
@@ -466,6 +472,10 @@ h1 .wide {
     text-align: center;
 }
 
+.digit[data-digit='1'] {
+    width: 0.47em;
+}
+
 .digit > span {
     display: block;
 }
@@ -536,7 +546,7 @@ thead th {
 tbody th,
 tbody td {
     border-top: 1px solid var(--line);
-    font: 900 2.75rem/1 var(--display);
+    font: 900 clamp(2.75rem, 5.2vw, 4.75rem)/1 var(--display);
     text-align: left;
     padding-bottom: 0.3em;
 }
@@ -575,6 +585,11 @@ tbody small {
     display: grid;
     gap: 1.5rem;
     padding-top: var(--section);
+}
+
+/* A foto já traz a borda do cartão. */
+.friends-post img {
+    border: 0;
 }
 
 /* O resto do aplicativo */
@@ -635,6 +650,7 @@ tbody small {
 
 .ending {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--section);
     padding-top: var(--section);
 }
@@ -694,7 +710,7 @@ footer a {
 
 @media (min-width: 48rem) {
     .top {
-        column-gap: 1.75rem;
+        column-gap: 1rem;
         padding-top: 0.75rem;
     }
 
@@ -731,7 +747,7 @@ footer a {
     }
 
     .score {
-        --size: min(26rem, 100cqw / (0.58 * var(--digits) + 0.7));
+        --size: min(26rem, 100cqw / (0.58 * max(6, var(--digits)) + 0.7));
         grid-template-columns: auto auto auto;
         justify-content: space-between;
     }
@@ -771,8 +787,8 @@ footer a {
     }
 
     .streak-proof {
-        grid-template-columns: 7fr 5fr;
-        gap: clamp(2rem, 5vw, 5rem);
+        grid-template-columns: 8fr 5fr;
+        gap: clamp(2rem, 6vw, 6rem);
     }
 
     .friends,
@@ -783,25 +799,26 @@ footer a {
     }
 
     .friends > h2 {
-        grid-column: 1 / 9;
-        grid-row: 1;
+        grid-column: 1 / -1;
     }
 
     .friends-text {
-        grid-column: 1 / 7;
-        grid-row: 2;
+        grid-column: 1 / 8;
     }
 
     .friends-ranking {
         grid-column: 9 / -1;
-        grid-row: 1 / 4;
-        margin-top: 0.5rem;
+        grid-row: 2 / 4;
+        align-self: end;
     }
 
     .friends-post {
         grid-column: 1 / 9;
-        grid-row: 3 / 5;
         margin-top: 1.5rem;
+    }
+
+    .friends-post img {
+        border-radius: 1.3vw;
     }
 
     .states > h2 {
@@ -850,10 +867,15 @@ footer a {
     }
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 80rem) {
+    .top {
+        column-gap: 1.75rem;
+    }
+
     .hero {
-        grid-template-columns: 1fr minmax(18rem, 21rem);
-        column-gap: 3rem;
+        grid-template-columns: 1fr 18rem;
+        column-gap: 2rem;
+        padding-top: 0.75rem;
     }
 
     .kicker,
@@ -863,18 +885,26 @@ footer a {
     }
 
     h1 {
-        font-size: clamp(8rem, 10.6vw, 11rem);
+        font-size: min(10vw, 10.8rem);
     }
 
     .pitch {
         grid-template-columns: none;
         align-self: end;
         gap: 1.25rem;
-        padding-bottom: 1.25rem;
+        padding-bottom: 1.5rem;
     }
 
     .hero-shot {
         margin-top: 0.75rem;
+    }
+}
+
+@media (min-width: 64rem) {
+    footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 2rem;
     }
 
     .task {
@@ -898,7 +928,7 @@ footer a {
     }
 
     .ending {
-        grid-template-columns: 5fr 8fr;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
         gap: clamp(3rem, 7vw, 7rem);
     }
 }

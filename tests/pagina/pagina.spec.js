@@ -32,17 +32,18 @@ async function open(page) {
     await page.evaluate(() => document.fonts.ready);
 }
 
-// Passa pela página inteira para as fotos adiadas carregarem e as seções aparecerem.
+// Passa pela página inteira para as seções aparecerem e carrega as fotos adiadas.
 async function scrollThrough(page) {
     await page.evaluate(async () => {
         document.documentElement.style.scrollBehavior = 'auto';
+        for (const image of document.images) image.loading = 'eager';
         for (let top = 0; top < document.body.scrollHeight; top += innerHeight / 2) {
             scrollTo(0, top);
             await new Promise((resolve) => setTimeout(resolve, 60));
         }
-        await Promise.all([...document.images].map((image) => image.decode()));
         scrollTo(0, 0);
     });
+    await page.waitForFunction(() => [...document.images].every((image) => image.complete));
     await page.waitForTimeout(800);
 }
 
