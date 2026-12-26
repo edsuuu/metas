@@ -414,7 +414,7 @@ class SocialService
                 return false;
             }
 
-            return $post->delete();
+            return (bool) DB::transaction(fn () => $post->delete());
         } catch (\Exception $e) {
             Log::error('Erro ao excluir post: ' . $e->getMessage());
             return false;

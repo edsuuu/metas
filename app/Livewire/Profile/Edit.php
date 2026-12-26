@@ -2,6 +2,10 @@
 
 namespace App\Livewire\Profile;
 
+use App\Models\File;
+use App\Models\SocialPost;
+use App\Models\SupportTicketReply;
+use App\Services\FileService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -70,7 +74,7 @@ class Edit extends Component
         }
     }
 
-    public function deleteAccount(): void
+    public function deleteAccount(FileService $fileService): void
     {
         $this->validate([
             'password' => ['required', 'current_password'],
@@ -83,6 +87,13 @@ class Edit extends Component
             DB::beginTransaction();
 
             $user = Auth::user();
+
+            // O banco apaga postagens e respostas em cascata, sem passar pelos models: as fotos saem antes.
+            File::query()
+                ->whereHasMorph('fileable', [SocialPost::class, SupportTicketReply::class], fn ($query) => $query->where('user_id', $user->id))
+                ->orWhereMorphedTo('fileable', $user)
+                ->get()
+                ->each(fn (File $file) => $fileService->delete($file));
 
             Auth::logout();
             $user->delete();

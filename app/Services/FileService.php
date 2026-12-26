@@ -6,6 +6,7 @@ use App\Models\File;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
 
@@ -77,19 +78,16 @@ class FileService
     }
 
     /**
-     * Delete a file and its physical representation.
+     * Apaga o registro agora e o arquivo do disco só quando a transação termina.
      */
-    public function delete(File $file): bool
+    public function delete(File $file): void
     {
-        try {
-            if (Storage::disk($file->disk)->exists($file->path)) {
-                Storage::disk($file->disk)->delete($file->path);
-            }
+        $file->delete();
 
-            return $file->delete();
-        } catch (\Exception $e) {
-            Log::error('Erro ao deletar arquivo: ' . $e->getMessage(), ['exception' => $e]);
-            return false;
-        }
+        DB::afterCommit(function () use ($file): void {
+            if (!Storage::disk($file->disk)->delete($file->path)) {
+                Log::error('Arquivo sem registro ficou no disco.', ['disk' => $file->disk, 'path' => $file->path]);
+            }
+        });
     }
 }

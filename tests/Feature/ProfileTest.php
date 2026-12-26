@@ -5,9 +5,14 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Livewire\Profile\Edit;
+use App\Models\File;
 use App\Models\SocialPost;
+use App\Models\SupportTicket;
 use App\Models\User;
+use App\Services\FileService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -53,6 +58,33 @@ final class ProfileTest extends TestCase
         $this->assertModelExists($other);
         foreach (['goals', 'micro_tasks', 'social_posts'] as $table) {
             $this->assertDatabaseCount($table, 0);
+        }
+    }
+
+    public function test_account_deletion_removes_every_file_of_the_user(): void
+    {
+        config(['filesystems.default' => 'local']);
+        Storage::fake('local');
+        $user = User::factory()->create(['password' => self::PASSWORD]);
+        $other = User::factory()->create();
+        $reply = SupportTicket::create(['name' => 'Ana', 'email' => $user->email, 'subject' => 'Outros', 'message' => 'Teste.', 'status' => 'pending'])
+            ->replies()->create(['user_id' => $user->id, 'message' => 'Segue a foto.']);
+        $owners = [$user, SocialPost::create(['user_id' => $user->id, 'content' => 'Trilha.']), $reply, $other];
+        foreach ([...$owners, SocialPost::create(['user_id' => $other->id, 'content' => 'Serra.'])] as $owner) {
+            app(FileService::class)->upload(UploadedFile::fake()->image('foto.png'), $owner);
+        }
+        [$avatar, $photo, $attachment, $otherAvatar, $otherPhoto] = File::query()->orderBy('id')->get()->all();
+
+        Livewire::actingAs($user)->test(Edit::class)->set('password', self::PASSWORD)->call('deleteAccount')->assertRedirect('/');
+
+        $this->assertModelMissing($user);
+        foreach ([$avatar, $photo, $attachment] as $file) {
+            $this->assertModelMissing($file);
+            Storage::disk('local')->assertMissing($file->path);
+        }
+        foreach ([$otherAvatar, $otherPhoto] as $file) {
+            $this->assertModelExists($file);
+            Storage::disk('local')->assertExists($file->path);
         }
     }
 }

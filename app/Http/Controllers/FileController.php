@@ -11,7 +11,8 @@ class FileController extends Controller
     {
         $file = File::query()->where('uuid', $uuid)->firstOrFail();
 
-        if (!Storage::disk($file->disk)->exists($file->path)) {
+        // Foto cuja postagem, resposta ou conta já foi excluída não abre mais.
+        if (is_null($file->fileable) || !Storage::disk($file->disk)->exists($file->path)) {
             abort(404);
         }
 

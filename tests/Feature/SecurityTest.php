@@ -147,6 +147,49 @@ final class SecurityTest extends TestCase
         $this->assertNull(session('support_access_code'));
     }
 
+    public function test_account_with_unconfirmed_email_opens_its_tickets_only_with_the_code(): void
+    {
+        Mail::fake();
+        $ticket = $this->createTicket('visitante@example.test');
+        Livewire::test(LoginRegister::class)
+            ->set('nickname', 'conta_nova')
+            ->set('email', 'visitante@example.test')
+            ->set('password', self::STRONG_PASSWORD)
+            ->set('password_confirmation', self::STRONG_PASSWORD)
+            ->call('register')
+            ->assertHasNoErrors();
+        $user = auth()->user();
+        $this->assertFalse($user->hasVerifiedEmail());
+        $authorize = Broadcast::driver()->getChannels()['support.{ticketId}'];
+
+        $page = Livewire::test(MyTickets::class)
+            ->assertDontSee($ticket->protocol)
+            ->assertSet('isVerified', false)
+            ->assertSet('requestedEmail', 'visitante@example.test');
+        Livewire::test(TicketDetails::class, ['protocol' => $ticket->protocol])->assertRedirect(route('support.my-tickets'));
+        $this->assertFalse($authorize($user, $ticket->id));
+
+        $page->call('requestAccess')->assertRedirect(route('support.verify.view'));
+        Livewire::test(VerifyAccess::class)->set('code', (string) session('support_access_code'))->call('submit')->assertHasNoErrors();
+
+        Livewire::test(MyTickets::class)->assertSee($ticket->protocol);
+        Livewire::test(TicketDetails::class, ['protocol' => $ticket->protocol])->assertOk()->assertNoRedirect()->assertSee('Mensagem de teste.');
+    }
+
+    public function test_ticket_owner_ignores_the_case_of_the_email_but_not_the_accents(): void
+    {
+        $ticket = $this->createTicket('Joao@Example.test');
+        $accented = $this->createTicket('joão@example.test');
+        $owner = User::factory()->create(['email' => 'joao@example.test']);
+        $authorize = Broadcast::driver()->getChannels()['support.{ticketId}'];
+
+        Livewire::actingAs($owner)->test(MyTickets::class)->assertSee($ticket->protocol)->assertDontSee($accented->protocol);
+        Livewire::test(TicketDetails::class, ['protocol' => $ticket->protocol])->assertOk();
+        Livewire::test(TicketDetails::class, ['protocol' => $accented->protocol])->assertForbidden();
+        $this->assertTrue($authorize($owner, $ticket->id));
+        $this->assertFalse($authorize($owner, $accented->id));
+    }
+
     public function test_sixth_support_code_attempt_is_blocked_even_when_right(): void
     {
         session(['support_pending_email' => 'visitante@example.test', 'support_access_code' => '123456']);
@@ -449,6 +492,10 @@ final class SecurityTest extends TestCase
         $this->assertSame('86400', $response->baseResponse->headers->getCacheControlDirective('max-age'));
         $this->assertStringNotContainsString('enviado', $response->headers->get('Content-Disposition'));
         $this->get(route('files.show', '00000000-0000-4000-8000-000000000000'))->assertNotFound();
+
+        // Exclusão em cascata no banco, sem passar pelo model.
+        User::query()->whereKey($user->id)->delete();
+        $this->get(route('files.show', $file->uuid))->assertNotFound();
     }
 
     private function createUserWithRole(string $role): User
