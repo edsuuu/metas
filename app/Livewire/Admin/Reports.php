@@ -32,6 +32,13 @@ class Reports extends Component
 
         return view('livewire.admin.reports', [
             'reports' => $socialService->getPendingReports(),
+            'reasonLabels' => [
+                'spam' => 'Spam ou propaganda',
+                'harassment' => 'Assédio ou ofensa',
+                'inappropriate' => 'Conteúdo inadequado',
+                'hate_speech' => 'Discurso de ódio',
+                'other' => 'Outro motivo',
+            ],
         ]);
     }
 }
