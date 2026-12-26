@@ -37,7 +37,7 @@ class TicketDetails extends Component
         $this->ticket = SupportTicket::where('protocol', $protocol)->firstOrFail();
 
         // Verificação de segurança: ticket pertence ao email verificado
-        if ($this->ticket->email !== session('support_email')) {
+        if (!$this->ticket->belongsToEmail((string) session('support_email'))) {
             abort(403);
         }
     }

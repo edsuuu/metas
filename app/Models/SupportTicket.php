@@ -40,6 +40,14 @@ class SupportTicket extends Model implements Auditable
         return 'protocol';
     }
 
+    /**
+     * Ignora maiúsculas, mas não acentos: a comparação do MySQL trata "ã" e "a" como iguais.
+     */
+    public function belongsToEmail(string $email): bool
+    {
+        return Str::lower($this->email) === Str::lower($email);
+    }
+
     public function replies()
     {
         return $this->hasMany(SupportTicketReply::class, 'support_ticket_id');

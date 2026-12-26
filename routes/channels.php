@@ -14,5 +14,6 @@ Broadcast::channel('support.{ticketId}', function ($user, $ticketId) {
         return false;
     }
 
-    return $user->hasAnyRole(['Administrador', 'Suporte']) || $user->email === $ticket->email;
+    return $user->hasAnyRole(['Administrador', 'Suporte'])
+        || ($user->hasVerifiedEmail() && $ticket->belongsToEmail($user->email));
 });

@@ -25,13 +25,16 @@ class MyTickets extends Component
 
     public function mount(): void
     {
-        if (Auth::check()) {
-            $this->email = Auth::user()->email;
+        $user = Auth::user();
+
+        if ($user?->hasVerifiedEmail()) {
+            $this->email = $user->email;
             $this->isVerified = true;
             session(['support_email' => $this->email, 'support_verified' => true]);
         } else {
             $this->isVerified = session('support_verified', false);
             $this->email = $this->isVerified ? session('support_email', '') : '';
+            $this->requestedEmail = $user->email ?? '';
         }
     }
 
@@ -81,12 +84,13 @@ class MyTickets extends Component
 
         if ($this->isVerified && $this->email) {
             $tickets = SupportTicket::query()
-                ->where('email', $this->email)
+                ->whereRaw('lower(email) = ?', [Str::lower($this->email)])
                 ->when($this->search, function ($query, $search) {
                     $query->where('protocol', 'like', "%{$search}%");
                 })
                 ->latest()
-                ->get();
+                ->get()
+                ->filter(fn (SupportTicket $ticket) => $ticket->belongsToEmail($this->email));
         }
 
         return view('livewire.support.my-tickets', [
