@@ -151,3 +151,41 @@ Cada item: opções, escolha, motivo.
 
 - Escolha: `submitComment` foi para o trait `ManagesPosts`, com limite de 500 caracteres e um só aviso ("Incentivo enviado!").
 - Motivo: eram duas cópias, e o limite precisava valer nas duas.
+
+## 26. Resposta de visitante no suporte
+
+- A migration `2026_12_25_000001` só deixa `support_ticket_replies.user_id` aceitar nulo. Não toca em dado.
+- O `down` falha se já houver resposta de visitante. Motivo: voltar atrás não pode apagar conversa.
+- Testada em sqlite (`migrate` e `migrate:rollback --step=1`). Não testada em MySQL.
+
+## 27. Edição de tarefas da meta
+
+- Opções: apagar e recriar; guardar o id de cada tarefa na tela; casar pelo título.
+- Escolha: casar pelo título, sem diferenciar maiúsculas, a mesma regra que já proíbe repetidas. A comparação é no PHP.
+- Motivo: a tela não muda, o título é único dentro da meta, e o MySQL trataria "café" e "cafe" como iguais.
+
+## 28. Prazo vencido
+
+- Escolha: "de hoje em diante" só vale quando o prazo é novo ou mudou.
+- Motivo: sem isso, uma meta com prazo vencido não podia nem ter o título corrigido.
+
+## 29. Paginação do feed e do perfil
+
+- Opções: `paginate`; `simplePaginate`.
+- Escolha: `simplePaginate`, sempre na primeira página e com o tamanho aumentando ao rolar. O feed começa em 5 e o perfil em 10.
+- Motivo: a tela só precisa saber se há mais; a contagem total era uma consulta a mais.
+
+## 30. Ofensiva do topo
+
+- Escolha: guardada por 5 minutos por usuário. Confirmar a ofensiva ou excluir uma meta apaga o valor, depois que a transação termina.
+- Motivo: era calculada em toda página. O painel e o perfil continuam calculando na hora.
+
+## 31. Convite na busca de Explorar
+
+- Escolha: quem já é amigo ou já foi convidado aparece como "Já adicionado", sem botão.
+- Motivo: o botão respondia "Convite enviado!" sem enviar nada.
+
+## 32. Anexo que não é imagem
+
+- Escolha: a prévia só aparece para arquivo de imagem; o erro sai no envio.
+- Motivo: escolher um PDF derrubava a tela com erro 500, no feed e nos dois lados do chamado.
