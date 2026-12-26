@@ -368,7 +368,7 @@ test.describe('interação', () => {
 
         await page.goto('/social/perfil/bruno_teste');
         await expect(comment).toBeVisible();
-        await post.getByRole('button', { name: /comentários?$/ }).click();
+        await post.getByRole('button', { name: /\d\s*comentários?$/ }).click();
         await expect(comment).toBeHidden();
         expect(consoleErrors).toEqual([]);
     });
