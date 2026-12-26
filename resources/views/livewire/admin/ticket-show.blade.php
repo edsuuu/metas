@@ -79,7 +79,7 @@
                                     class="size-6 bg-gray-200 rounded-full flex items-center justify-center text-[10px] font-bold">
                                     U</div>
                                 <span
-                                    class="text-xs font-bold text-gray-700">{{ $reply->user->name ?? 'Usuário' }}</span>
+                                    class="text-xs font-bold text-gray-700">{{ $reply->user->name ?? $ticket->name }}</span>
                             @else
                                 <span class="text-xs font-bold text-gray-700">Suporte</span>
                             @endif
@@ -95,9 +95,9 @@
 
                             @if ($reply->file)
                                 <div class="mt-3">
-                                    <a href="{{ asset('storage/' . $reply->file->path) }}" target="_blank"
+                                    <a href="{{ route('files.show', $reply->file->uuid) }}" target="_blank"
                                         class="block group/img relative overflow-hidden rounded-2xl border border-black/5">
-                                        <img src="{{ asset('storage/' . $reply->file->path) }}"
+                                        <img src="{{ route('files.show', $reply->file->uuid) }}"
                                             class="max-h-64 rounded-2xl object-cover hover:scale-105 transition-transform duration-500" />
                                         <div
                                             class="absolute inset-0 bg-black/20 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center">
@@ -134,7 +134,7 @@
                             {{ $attachment ? 'Imagem selecionada' : 'Anexar imagem' }}:
                             <input type="file" wire:model="attachment" class="hidden" accept="image/*">
                         </label>
-                        @if ($attachment)
+                        @if ($attachment?->isPreviewable())
                             <div class="mt-2 relative inline-block">
                                 <img src="{{ $attachment->temporaryUrl() }}"
                                     class="size-20 rounded-xl object-cover border-2 border-black" />

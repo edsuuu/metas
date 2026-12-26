@@ -110,7 +110,7 @@
                             {{ $attachment ? 'Imagem selecionada' : 'Anexar imagem' }}
                             <input type="file" wire:model="attachment" class="hidden" accept="image/*">
                         </label>
-                        @if ($attachment)
+                        @if ($attachment?->isPreviewable())
                             <div class="mt-2 relative inline-block">
                                 <img src="{{ $attachment->temporaryUrl() }}"
                                     class="size-20 rounded-xl object-cover border-2 border-primary" />

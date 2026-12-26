@@ -92,9 +92,13 @@
                                 <span class="material-symbols-outlined text-4xl">check_circle</span>
                             </div>
                             <h3 class="text-2xl font-black text-[#111815] mb-2">Mensagem enviada!</h3>
-                            <p class="text-gray-500 max-w-md mx-auto mb-8">
-                                Recebemos sua solicitação e nossa equipe entrará em contato em breve. Um protocolo foi
-                                enviado para o seu e-mail.
+                            <p class="text-gray-600 max-w-md mx-auto mb-4">
+                                Guarde o protocolo. A resposta da equipe aparece em
+                                <a href="{{ route('support.my-tickets') }}" class="font-bold underline">Meus Chamados</a>.
+                            </p>
+                            <p class="mb-8 px-4 py-3 rounded-2xl bg-gray-50 border border-[#dbe6e1]">
+                                <span class="block text-sm text-gray-600">Protocolo</span>
+                                <strong class="text-lg select-all break-all">{{ $protocol }}</strong>
                             </p>
                             <button wire:click="sendNew"
                                 class="px-8 py-3 rounded-full bg-primary text-[#111815] font-bold shadow-lg shadow-primary/20 hover:scale-[1.02] transition-transform">
@@ -133,7 +137,6 @@
                                 <select id="subject" wire:model="subject"
                                     class="w-full h-14 rounded-2xl bg-gray-50 border-transparent focus:border-primary focus:ring-primary text-base text-[#111815] px-4 transition-all">
                                     <option value="Dúvida Técnica">Dúvida Técnica</option>
-                                    <option value="Problemas com Pagamento">Problemas com Pagamento</option>
                                     <option value="Sugestão de Melhoria">Sugestão de Melhoria</option>
                                     <option value="Outros">Outros</option>
                                 </select>
