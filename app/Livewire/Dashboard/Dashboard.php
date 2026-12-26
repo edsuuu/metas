@@ -65,7 +65,7 @@ class Dashboard extends Component
         ]);
 
         $this->updateUserStats($experienceService, $streakService);
-        $this->dispatch('microTaskToggled');
+        $this->dispatch('toast', message: 'Tarefa atualizada!', type: 'success');
     }
 
     public function confirmStreak(int $goalId, ExperienceService $experienceService, StreakService $streakService, SocialService $socialService): void
@@ -81,13 +81,13 @@ class Dashboard extends Component
 
             if (!$goal->is_streak_enabled) {
                 DB::rollBack();
-                $this->dispatch('error', ['message' => 'Esta meta não possui sistema de ofensivas.']);
+                $this->dispatch('toast', message: 'Esta meta não possui sistema de ofensivas.', type: 'error');
                 return;
             }
 
             if ($goal->last_completed_at && $goal->last_completed_at->isToday()) {
                 DB::rollBack();
-                $this->dispatch('error', ['message' => 'Você já completou sua meta hoje!']);
+                $this->dispatch('toast', message: 'Você já completou sua meta hoje!', type: 'error');
                 return;
             }
 
@@ -95,7 +95,7 @@ class Dashboard extends Component
 
             if ($streak === null) {
                 DB::rollBack();
-                $this->dispatch('error', ['message' => 'Você já completou sua meta hoje!']);
+                $this->dispatch('toast', message: 'Você já completou sua meta hoje!', type: 'error');
                 return;
             }
 
@@ -116,11 +116,11 @@ class Dashboard extends Component
 
             DB::commit();
             $this->updateUserStats($experienceService, $streakService);
-            $this->dispatch('success', ['message' => "Ofensiva atualizada! +{$xpAmount} XP"]);
+            $this->dispatch('toast', message: "Ofensiva atualizada! +{$xpAmount} XP", type: 'success');
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Erro ao completar ofensiva: ' . $e->getMessage(), ['goal_id' => $goalId, 'exception' => $e]);
-            $this->dispatch('error', ['message' => 'Erro ao registrar ofensiva.']);
+            $this->dispatch('toast', message: 'Erro ao registrar ofensiva.', type: 'error');
         }
     }
 
@@ -136,13 +136,13 @@ class Dashboard extends Component
 
             if ($goal->is_streak_enabled) {
                 DB::rollBack();
-                $this->dispatch('error', ['message' => 'Metas com ofensiva são completadas diariamente.']);
+                $this->dispatch('toast', message: 'Metas com ofensiva são completadas diariamente.', type: 'error');
                 return;
             }
 
             if ($goal->status === 'completed') {
                 DB::rollBack();
-                $this->dispatch('error', ['message' => 'Esta meta já foi concluída!']);
+                $this->dispatch('toast', message: 'Esta meta já foi concluída!', type: 'error');
                 return;
             }
 
@@ -161,11 +161,11 @@ class Dashboard extends Component
 
             DB::commit();
             $this->updateUserStats($experienceService, $streakService);
-            $this->dispatch('success', ['message' => 'Parabéns! Meta concluída com sucesso! +500 XP']);
+            $this->dispatch('toast', message: 'Parabéns! Meta concluída com sucesso! +500 XP', type: 'success');
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Erro ao concluir meta: ' . $e->getMessage(), ['goal_id' => $goalId, 'exception' => $e]);
-            $this->dispatch('error', ['message' => 'Erro ao concluir meta.']);
+            $this->dispatch('toast', message: 'Erro ao concluir meta.', type: 'error');
         }
     }
 

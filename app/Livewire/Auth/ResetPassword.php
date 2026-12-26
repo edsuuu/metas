@@ -49,7 +49,7 @@ class ResetPassword extends Component
         );
 
         if ($status == Password::PASSWORD_RESET) {
-            session()->flash('status', __($status));
+            session()->flash('toast', ['message' => __($status), 'type' => 'success']);
             return redirect()->route('login');
         }
 

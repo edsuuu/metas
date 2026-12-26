@@ -177,7 +177,7 @@ class CreateEdit extends Component
             DB::commit();
 
             $message = $this->isEditing ? 'Meta atualizada com sucesso!' : 'Meta criada com sucesso!';
-            $this->dispatch('toast', message: $message, type: 'success');
+            session()->flash('toast', ['message' => $message, 'type' => 'success']);
 
             $this->redirect(route('goals.index'), navigate: true);
         } catch (\Exception $e) {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-behavior: smooth">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 @include('layouts._head')
 

@@ -158,8 +158,8 @@ class Show extends Component
             ]);
 
             $this->showDeactivateModal = false;
-            $this->dispatch('toast', message: 'Meta desativada com sucesso! Ofensiva resetada.', type: 'success');
-            
+            session()->flash('toast', ['message' => 'Meta desativada com sucesso! Ofensiva resetada.', 'type' => 'success']);
+
             $this->redirect(route('goals.index'), navigate: true);
         } catch (\Exception $e) {
             Log::error('Erro ao desativar meta: ' . $e->getMessage(), ['goal_id' => $this->goalId]);
@@ -180,8 +180,8 @@ class Show extends Component
             $goal->delete();
 
             $this->showDeleteModal = false;
-            $this->dispatch('toast', message: 'Meta excluída com sucesso!', type: 'success');
-            
+            session()->flash('toast', ['message' => 'Meta excluída com sucesso!', 'type' => 'success']);
+
             $this->redirect(route('goals.index'), navigate: true);
         } catch (\Exception $e) {
             Log::error('Erro ao excluir meta: ' . $e->getMessage(), ['goal_id' => $this->goalId]);

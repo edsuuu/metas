@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-behavior: smooth">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 @hasSection('title')
     @include('layouts._head', [
@@ -15,6 +15,7 @@
         {{ $slot }}
     </main>
 
+    <x-toast />
     @livewireScripts
 </body>
 
