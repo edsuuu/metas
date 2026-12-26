@@ -8,8 +8,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'everest.home')->name('home');
 
-
-//Route::view('/conquistas', 'everest.achievements')->name('achievements');
 Route::view('/planos', 'everest.plans')->name('pricing');
 Route::view('/privacidade', 'everest.legal.privacy')->name('legal.privacy');
 Route::view('/blog', 'everest.blog')->name('blog');
