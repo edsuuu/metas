@@ -64,7 +64,7 @@
                     ['trending_up', 'text-primary-ink', 'XP e níveis', 'Cada ofensiva confirmada vale 12 XP, mais 1% por dia seguido. Concluir uma meta com prazo vale 500 XP. O nível 2 chega com 200 XP.'],
                     ['group', 'text-primary-ink', 'Amigos e ranking', 'Adicione amigos, comente as conquistas deles e veja quem tem mais XP no ranking do grupo.'],
                 ] as [$icon, $color, $title, $text])
-                    <div class="grid gap-x-10 gap-y-2 py-7 md:grid-cols-12 md:items-baseline md:py-9">
+                    <div class="grid gap-x-10 gap-y-2 py-7 md:grid-cols-12 md:items-center md:py-9">
                         <h3 class="flex items-center gap-4 text-2xl font-extrabold tracking-tight md:col-span-5 lg:text-[2rem]">
                             <span class="icon icon-fill text-[2rem] {{ $color }}" aria-hidden="true">{{ $icon }}</span>
                             {{ $title }}

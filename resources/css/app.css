@@ -79,7 +79,7 @@
         font-size: 1.5rem;
         font-style: normal;
         font-weight: 400;
-        line-height: 1;
+        line-height: 1 !important; /* text-base, text-xl e afins trocam a altura da linha e cortam o desenho */
         letter-spacing: normal;
         text-transform: none;
         white-space: nowrap;
@@ -198,14 +198,18 @@
         @apply flex min-h-11 w-full items-center gap-3 rounded-xl px-2 py-2 text-left text-base transition-colors hover:bg-paper;
 
         .icon {
-            @apply size-6 rounded-md border-2 border-[#7d8b83] bg-surface text-xl leading-5 text-transparent transition-colors;
+            @apply size-6 rounded-md border-2 border-[#7d8b83] bg-surface text-xl text-transparent transition-colors;
         }
 
         &[aria-checked='true'] {
-            @apply text-muted line-through;
+            @apply text-muted;
 
             .icon {
                 @apply border-primary-ink bg-primary-ink text-white;
+            }
+
+            > span:last-child {
+                @apply line-through;
             }
         }
     }
