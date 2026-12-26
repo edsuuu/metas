@@ -91,7 +91,8 @@ function overflowingElements() {
 }
 
 async function checkScreen(page, browserName, name, path) {
-    const response = await page.goto(path);
+    // Mede com a fonte já carregada, não com a reserva.
+    const response = await page.goto(path, { waitUntil: 'networkidle' });
     expect(response.status(), 'resposta da página').toBe(200);
     expect(new URL(page.url()).pathname, 'não pode redirecionar').toBe(path.split('?')[0]);
 
@@ -195,6 +196,12 @@ test.describe('interação', () => {
             expect(consoleErrors).toEqual([]);
         });
     }
+
+    test('Explorar abre nas sugestões', async ({ page }) => {
+        await page.goto('/social');
+        await expect(page.getByRole('heading', { name: /Sugestões para você/ })).toBeVisible();
+        await expect(page.getByText('Davi Sugestão')).toBeVisible();
+    });
 
     test('denunciar post abre o modal e Cancelar fecha', async ({ page }) => {
         const title = page.getByRole('heading', { name: 'Denunciar Postagem' });
