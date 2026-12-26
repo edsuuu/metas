@@ -189,3 +189,93 @@ Cada item: opções, escolha, motivo.
 
 - Escolha: a prévia só aparece para arquivo de imagem; o erro sai no envio.
 - Motivo: escolher um PDF derrubava a tela com erro 500, no feed e nos dois lados do chamado.
+
+## 33. Cores e contraste
+
+- Escolha: as cores do plano ficam em `@theme` (`resources/css/app.css`). O verde `#13ec92` só preenche, com texto escuro em cima; texto e link verdes usam `#047a4a`.
+- Motivo: `#13ec92` como texto em fundo branco dá 1,56 e não se lê.
+- Contraste calculado pela fórmula da WCAG 2.1. O mínimo AA é 4,5 para texto e 3 para borda de campo e barra.
+
+| Par | Uso | Contraste |
+| --- | --- | --- |
+| `#0f1a15` em `#f4f6f3` | texto na página | 16,39 |
+| `#0f1a15` em `#ffffff` | texto em cartão | 17,81 |
+| `#0f1a15` em `#13ec92` | botão principal | 11,40 |
+| `#0f1a15` em `#0fd583` | botão principal com o cursor | 9,22 |
+| `#0f1a15` em `#ffd93d` | faixa da página inicial | 12,93 |
+| `#ffffff` em `#0f1a15` | painel escuro | 17,81 |
+| branco a 80% em `#0f1a15` | texto de apoio no painel escuro | 11,61 |
+| branco a 80% sobre a curva de nível | pior caso do painel escuro | 7,65 |
+| `#55635c` em `#ffffff` | texto secundário em cartão | 6,31 |
+| `#55635c` em `#f4f6f3` | texto secundário na página | 5,81 |
+| `#55635c` em `#d5dfd9` | botão desligado e texto sobre a curva | 4,63 |
+| `#047a4a` em `#ffffff` | link em cartão | 5,40 |
+| `#047a4a` em `#f4f6f3` | link na página | 4,97 |
+| `#047a4a` em `#e3f7ec` | selo verde | 4,83 |
+| `#c2410c` em `#ffffff` | ofensiva | 5,18 |
+| `#c2410c` em `#f4f6f3` | ofensiva na página | 4,76 |
+| `#c2410c` em `#fff1e8` | selo da ofensiva | 4,69 |
+| `#ffffff` em `#c2410c` | botão da ofensiva | 5,18 |
+| `#b91c1c` em `#ffffff` | erro e exclusão | 6,47 |
+| `#b91c1c` em `#fdecec` | aviso de erro | 5,66 |
+| `#ffffff` em `#b91c1c` | botão de exclusão | 6,47 |
+| azul 700 em azul 50 | categoria Financeiro | 6,28 |
+| roxo 700 em roxo 50 | categoria Carreira | 6,58 |
+| rosa 700 em rosa 50 | categoria Pessoal | 5,41 |
+| `#7a4a00` em `#fff0c2` | chamado pendente | 6,59 |
+| `#7d8b83` em `#ffffff` | borda de campo (mínimo 3) | 3,56 |
+| `#7d8b83` em `#f4f6f3` | borda de campo na página (mínimo 3) | 3,28 |
+| `#047a4a` em `#d5dfd9` | barra de progresso (mínimo 3) | 3,96 |
+
+## 34. Categoria Pessoal em rosa
+
+- Opções: manter laranja; trocar.
+- Escolha: rosa.
+- Motivo: laranja passou a ser só da ofensiva. Uma cor com dois sentidos confunde no mesmo cartão.
+
+## 35. Largura do conteúdo
+
+- Opções: 1200 px, como no plano; 1440 px.
+- Escolha: até 1440 px, com margem de 16, 32 e 48 px. Texto corrido para em 70 letras por linha e a coluna de posts em 680 px.
+- Motivo: em telas de 1440 px ou mais, 1200 px deixava sobra dos dois lados e as metas em duas colunas apertadas.
+
+## 36. Progresso em forma de montanha
+
+- Opções: barra reta; barra com o perfil de uma montanha.
+- Escolha: montanha, feita com `clip-path`, em toda porcentagem de meta e de nível. Curvas de nível em um SVG de 20 KB nos painéis escuros.
+- Motivo: é o assunto do app e mostra o mesmo número. Leitor de tela recebe `role="progressbar"`.
+
+## 37. Ícones
+
+- Escolha: classe `.icon` própria, e só os ícones usados no pedido ao Google Fonts (`icon_names`, em ordem alfabética, em `layouts/_head`).
+- Motivo: a classe da biblioteca vence as utilidades do Tailwind. A fonte inteira tem milhares de ícones; a prova de tela acusa o que faltar na lista.
+
+## 38. Uma casca por tipo de tela
+
+- Escolha: `layouts/auth` para login, cadastro, senha, verificação e código do suporte; `x-legal-page` para as cinco páginas legais, no lugar da barra própria delas. `/senha` fica na casca de quem está logado.
+- Motivo: eram quatro barras de navegação quase iguais e cinco cópias do mesmo código de rolagem.
+
+## 39. Menu do celular
+
+- Escolha: cinco destinos em uma barra fixa embaixo. Editar perfil, ajuda, painel admin e sair ficam no menu do avatar.
+- Motivo: o menu sanduíche escondia tudo atrás de um toque.
+
+## 40. Conteúdo que não era verdade
+
+- Escolha: saíram os planos pagos, o "10.000+", "3x", "60%", "14 dias grátis", "Bônus de 2x XP", o endereço na Avenida Paulista, o selo de certificado, a autenticação de dois fatores, as metas criptografadas em repouso, a aba de sessões ativas e o Modo Escuro.
+- Motivo: nada disso existe no código. As afirmações sobre infraestrutura (ISO, WAF, backup a cada 15 minutos, 99,9%) ficaram: só o dono sabe se valem.
+
+## 41. Alvo de toque
+
+- Escolha: 44 px nos dois lados para botão, campo e link sozinho. Link no meio de uma frase fica com a altura do texto.
+- Motivo: é a exceção da WCAG 2.5.8; aumentar o link abriria buracos entre as linhas.
+
+## 42. Etapas do formulário de meta
+
+- Escolha: avançar vai sempre para a 2 e voltar sempre para a 1. Enter no campo de tarefa adiciona a tarefa.
+- Motivo: avançar duas vezes abria uma etapa 3 em branco, e Enter salvava a meta sem a tarefa digitada.
+
+## 43. Paginação da equipe
+
+- Escolha: visão própria em `resources/views/vendor/livewire`, com Anterior, página atual e Próxima.
+- Motivo: a da biblioteca mora em `vendor/`, que o Tailwind não lê, e saía sem estilo em produção.
