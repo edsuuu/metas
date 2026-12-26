@@ -8,58 +8,20 @@
         </a>
     </div>
 
-    @php
-        $styles = [
-            'saude' => [
-                'icon' => 'fitness_center',
-                'color' => 'text-green-500',
-                'bg' => 'bg-green-100',
-                'bar' => 'bg-green-500',
-            ],
-            'financeiro' => [
-                'icon' => 'payments',
-                'color' => 'text-blue-500',
-                'bg' => 'bg-blue-100',
-                'bar' => 'bg-blue-500',
-            ],
-            'carreira' => [
-                'icon' => 'rocket_launch',
-                'color' => 'text-purple-500',
-                'bg' => 'bg-purple-100',
-                'bar' => 'bg-purple-500',
-            ],
-            'pessoal' => [
-                'icon' => 'psychology',
-                'color' => 'text-orange-500',
-                'bg' => 'bg-orange-100',
-                'bar' => 'bg-orange-500',
-            ],
-        ][$goal->category] ?? [
-            'icon' => 'flag',
-            'color' => 'text-primary',
-            'bg' => 'bg-primary/10',
-            'bar' => 'bg-primary',
-        ];
-
-        $totalTasks = $goal->microTasks->count();
-        $completedTasks = $goal->microTasks->where('is_completed', true)->count();
-        $progress = $totalTasks > 0 ? (int) round(($completedTasks / $totalTasks) * 100) : 0;
-    @endphp
-
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <!-- Main Content -->
         <div class="lg:col-span-2 space-y-8">
             <div class="bg-white rounded-3xl p-8 border border-[#dbe6e1] shadow-sm relative overflow-hidden">
                 <div class="flex items-center gap-6 mb-8 relative z-10">
                     <div
-                        class="size-16 rounded-2xl {{ $styles['bg'] }} flex items-center justify-center {{ $styles['color'] }} shadow-lg shadow-black/5">
-                        <span class="material-symbols-outlined !text-[32px]">{{ $styles['icon'] }}</span>
+                        class="size-16 rounded-2xl {{ $goal->styles['bg'] }} flex items-center justify-center {{ $goal->styles['color'] }} shadow-lg shadow-black/5">
+                        <span class="material-symbols-outlined !text-[32px]">{{ $goal->styles['icon'] }}</span>
                     </div>
                     <div>
                         <h1 class="text-3xl font-black text-[#111815] capitalize leading-tight">{{ $goal->title }}</h1>
                         <div class="flex items-center gap-3 mt-1">
                             <span
-                                class="text-xs font-bold uppercase tracking-widest {{ $styles['color'] }}">{{ $goal->category }}</span>
+                                class="text-xs font-bold uppercase tracking-widest {{ $goal->styles['color'] }}">{{ $goal->category }}</span>
                             <span class="size-1 bg-gray-300 rounded-full"></span>
                             <span
                                 class="text-xs font-bold text-gray-400 uppercase tracking-widest">{{ $goal->status === 'active' ? 'Ativa' : $goal->status }}</span>
@@ -75,16 +37,6 @@
                                 <span class="material-symbols-outlined text-primary">calendar_today</span>
                                 <span
                                     class="text-sm font-bold text-[#111815]">{{ $goal->deadline->format('d/m/Y') }}</span>
-                            </div>
-                        </div>
-                    @endif
-                    @if ($goal->target_value)
-                        <div class="p-4 bg-blue-50/50 rounded-2xl border border-blue-100">
-                            <p class="text-[10px] text-blue-400 font-bold uppercase tracking-wider mb-1">Valor Alvo</p>
-                            <div class="flex items-center gap-2 text-blue-600">
-                                <span class="material-symbols-outlined">payments</span>
-                                <span class="text-sm font-black">R$
-                                    {{ number_format($goal->target_value, 2, ',', '.') }}</span>
                             </div>
                         </div>
                     @endif
@@ -104,7 +56,7 @@
 
                 <!-- Abstract Background Decoration -->
                 <div
-                    class="absolute top-0 right-0 w-64 h-64 {{ $styles['bg'] }} rounded-full blur-3xl opacity-20 translate-x-1/2 -translate-y-1/2">
+                    class="absolute top-0 right-0 w-64 h-64 {{ $goal->styles['bg'] }} rounded-full blur-3xl opacity-20 translate-x-1/2 -translate-y-1/2">
                 </div>
             </div>
 
@@ -115,18 +67,18 @@
                         <h3 class="text-xl font-bold">Checklist de Passos</h3>
                         <p class="text-sm text-gray-500">Defina os marcos para atingir seu objetivo</p>
                     </div>
-                    @if ($totalTasks > 0)
+                    @if ($goal->total_tasks > 0)
                         <div class="text-right">
-                            <p class="text-2xl font-black">{{ $progress }}%</p>
+                            <p class="text-2xl font-black">{{ $goal->progress }}%</p>
                             <p class="text-xs text-gray-400 font-bold uppercase">Concluído</p>
                         </div>
                     @endif
                 </div>
 
-                @if ($totalTasks > 0)
+                @if ($goal->total_tasks > 0)
                     <div class="w-full h-3 bg-gray-100 rounded-full mb-8 overflow-hidden relative">
-                        <div class="h-full {{ $styles['bar'] }} rounded-full transition-all duration-1000 ease-out shadow-lg"
-                            style="width: {{ $progress }}%"></div>
+                        <div class="h-full {{ $goal->styles['bar'] }} rounded-full transition-all duration-1000 ease-out shadow-lg"
+                            style="width: {{ $goal->progress }}%"></div>
                     </div>
                 @endif
 
@@ -135,7 +87,7 @@
                         <div class="flex items-center gap-4 p-5 bg-gray-50 rounded-2xl border border-transparent hover:border-primary/30 transition-all cursor-pointer group"
                             wire:click="toggleMicroTask({{ $task->id }})">
                             <input type="checkbox" @checked($task->is_completed)
-                                class="size-6 rounded-lg {{ str_replace('text-', 'text-', $styles['color']) }} border-gray-300 focus:ring-primary transition-all group-hover:scale-110 pointer-events-none" />
+                                class="size-6 rounded-lg {{ $goal->styles['color'] }} border-gray-300 focus:ring-primary transition-all group-hover:scale-110 pointer-events-none" />
                             <div class="flex-1">
                                 <p
                                     class="font-bold transition-all {{ $task->is_completed ? 'text-gray-400 line-through' : 'text-[#111815]' }}">
@@ -238,7 +190,7 @@
                     <div class="flex items-center justify-between text-sm">
                         <span class="text-gray-400 font-medium">Categoria</span>
                         <span
-                            class="px-3 py-1 {{ $styles['bg'] }} {{ $styles['color'] }} rounded-full font-bold text-[10px] uppercase tracking-wider">
+                            class="px-3 py-1 {{ $goal->styles['bg'] }} {{ $goal->styles['color'] }} rounded-full font-bold text-[10px] uppercase tracking-wider">
                             {{ $goal->category }}
                         </span>
                     </div>

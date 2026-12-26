@@ -50,51 +50,13 @@
     @else
         <div class="columns-1 md:columns-2 lg:columns-3 gap-6">
             @foreach ($goals as $goal)
-                @php
-                    $styles = [
-                        'saude' => [
-                            'icon' => 'fitness_center',
-                            'color' => 'text-green-500',
-                            'bg' => 'bg-green-100',
-                            'bar' => 'bg-green-500',
-                        ],
-                        'financeiro' => [
-                            'icon' => 'payments',
-                            'color' => 'text-blue-500',
-                            'bg' => 'bg-blue-100',
-                            'bar' => 'bg-blue-500',
-                        ],
-                        'carreira' => [
-                            'icon' => 'rocket_launch',
-                            'color' => 'text-purple-500',
-                            'bg' => 'bg-purple-100',
-                            'bar' => 'bg-purple-500',
-                        ],
-                        'pessoal' => [
-                            'icon' => 'psychology',
-                            'color' => 'text-orange-500',
-                            'bg' => 'bg-orange-100',
-                            'bar' => 'bg-orange-500',
-                        ],
-                    ][$goal->category] ?? [
-                        'icon' => 'flag',
-                        'color' => 'text-primary',
-                        'bg' => 'bg-primary/10',
-                        'bar' => 'bg-primary',
-                    ];
-
-                    $totalTasks = $goal->microTasks->count();
-                    $completedTasks = $goal->microTasks->where('is_completed', true)->count();
-                    $progress = $totalTasks > 0 ? (int) round(($completedTasks / $totalTasks) * 100) : 0;
-                @endphp
-
                 <div x-data="{ expanded: false }"
                     class="break-inside-avoid mb-6 bg-white rounded-3xl p-6 border border-[#dbe6e1] shadow-sm hover:shadow-xl transition-all group">
                     <div class="flex items-start justify-between mb-4">
                         <div class="flex items-center gap-4">
                             <div
-                                class="size-12 rounded-xl flex items-center justify-center shadow-sm {{ $styles['bg'] }} {{ $styles['color'] }}">
-                                <span class="material-symbols-outlined">{{ $styles['icon'] }}</span>
+                                class="size-12 rounded-xl flex items-center justify-center shadow-sm {{ $goal->styles['bg'] }} {{ $goal->styles['color'] }}">
+                                <span class="material-symbols-outlined">{{ $goal->styles['icon'] }}</span>
                             </div>
                             <a href="{{ route('goals.show', $goal->uuid) }}" wire:navigate>
                                 <h4 class="font-bold group-hover:text-primary transition-colors">{{ $goal->title }}
@@ -104,8 +66,8 @@
                             </a>
                         </div>
                         <div class="text-right">
-                            @if ($totalTasks > 0)
-                                <span class="text-sm font-black {{ $styles['color'] }}">{{ $progress }}%</span>
+                            @if ($goal->total_tasks > 0)
+                                <span class="text-sm font-black {{ $goal->styles['color'] }}">{{ $goal->progress }}%</span>
                             @endif
                             @if ($goal->is_streak_enabled)
                                 <div class="flex items-center justify-end gap-1 text-orange-500 mt-1">
@@ -116,19 +78,11 @@
                         </div>
                     </div>
 
-                    @if ($totalTasks > 0)
+                    @if ($goal->total_tasks > 0)
                         <div
                             class="w-full h-2.5 bg-gray-200/60 rounded-full mb-6 relative overflow-hidden border border-gray-100">
-                            <div class="h-full {{ $styles['bar'] }} rounded-full transition-all duration-1000 ease-out shadow-[0_0_10px_rgba(0,0,0,0.1)]"
-                                style="width: {{ $progress }}%"></div>
-                        </div>
-                    @endif
-
-                    @if ($goal->target_value)
-                        <div class="mb-4">
-                            <p class="text-[10px] text-gray-400 font-bold mb-1 uppercase">Valor Alvo</p>
-                            <p class="text-sm font-black text-blue-600">R$
-                                {{ number_format($goal->target_value, 2, ',', '.') }}</p>
+                            <div class="h-full {{ $goal->styles['bar'] }} rounded-full transition-all duration-1000 ease-out shadow-[0_0_10px_rgba(0,0,0,0.1)]"
+                                style="width: {{ $goal->progress }}%"></div>
                         </div>
                     @endif
 
@@ -144,13 +98,13 @@
                         </div>
                     @endif
 
-                    @if ($totalTasks > 0)
+                    @if ($goal->total_tasks > 0)
                         <div class="space-y-3 border-t border-gray-50 pt-4 mb-6">
                             @foreach ($goal->microTasks->take(3) as $task)
                                 <div class="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors"
                                     wire:click="toggleMicroTask({{ $task->id }})">
                                     <input type="checkbox" @checked($task->is_completed)
-                                        class="rounded border-gray-300 {{ str_replace('text-', 'text-', $styles['color']) }} focus:ring-current pointer-events-none" />
+                                        class="rounded border-gray-300 {{ $goal->styles['color'] }} focus:ring-current pointer-events-none" />
                                     <span
                                         class="text-[11px] font-medium truncate {{ $task->is_completed ? 'line-through opacity-50' : '' }}">
                                         {{ $task->title }}
@@ -163,7 +117,7 @@
                                     <div class="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors"
                                         wire:click="toggleMicroTask({{ $task->id }})">
                                         <input type="checkbox" @checked($task->is_completed)
-                                            class="rounded border-gray-300 {{ str_replace('text-', 'text-', $styles['color']) }} focus:ring-current pointer-events-none" />
+                                            class="rounded border-gray-300 {{ $goal->styles['color'] }} focus:ring-current pointer-events-none" />
                                         <span
                                             class="text-[11px] font-medium truncate {{ $task->is_completed ? 'line-through opacity-50' : '' }}">
                                             {{ $task->title }}
@@ -172,11 +126,11 @@
                                 @endforeach
                             </div>
 
-                            @if ($totalTasks > 3)
+                            @if ($goal->total_tasks > 3)
                                 <button @click="expanded = !expanded"
                                     class="w-full mt-2 py-2 px-3 flex items-center justify-between text-[11px] font-bold text-gray-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-all border border-transparent hover:border-primary/10">
                                     <span
-                                        x-text="expanded ? 'Ver menos' : '+ {{ $totalTasks - 3 }} outras tarefas'"></span>
+                                        x-text="expanded ? 'Ver menos' : '+ {{ $goal->total_tasks - 3 }} outras tarefas'"></span>
                                     <span class="material-symbols-outlined text-sm transition-transform"
                                         :class="expanded ? 'rotate-180' : ''">
                                         keyboard_arrow_down

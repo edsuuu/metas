@@ -61,7 +61,6 @@ class Dashboard extends Component
 
         $microTask->update([
             'is_completed' => !$microTask->is_completed,
-            'completed_at' => !$microTask->is_completed ? now() : null,
         ]);
 
         $this->updateUserStats($experienceService, $streakService);
