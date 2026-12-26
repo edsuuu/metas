@@ -105,19 +105,25 @@ class Show extends Component
     public function completeGoal(ExperienceService $experienceService, SocialService $socialService): void
     {
         try {
-            $goal = $this->goal;
+            DB::beginTransaction();
+
+            $goal = Goal::query()
+                ->where('user_id', Auth::id())
+                ->where('uuid', $this->uuid)
+                ->lockForUpdate()
+                ->firstOrFail();
 
             if ($goal->is_streak_enabled) {
+                DB::rollBack();
                 $this->dispatch('toast', message: 'Metas com ofensiva são completadas diariamente.', type: 'error');
                 return;
             }
 
             if ($goal->status === 'completed') {
+                DB::rollBack();
                 $this->dispatch('toast', message: 'Esta meta já foi concluída!', type: 'error');
                 return;
             }
-
-            DB::beginTransaction();
 
             $goal->update([
                 'status' => 'completed',

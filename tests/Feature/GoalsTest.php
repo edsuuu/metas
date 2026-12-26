@@ -16,10 +16,12 @@ use App\Services\NotificationService;
 use App\Services\StreakService;
 use Exception;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 final class GoalsTest extends TestCase
@@ -133,6 +135,34 @@ final class GoalsTest extends TestCase
 
         Livewire::actingAs($goal->user)->test(Index::class)->assertSee('33%')->assertSeeHtml('text-blue-700');
         Livewire::actingAs($goal->user)->test(Show::class, ['uuid' => $goal->uuid])->assertSee('33%')->assertSeeHtml('text-blue-700');
+    }
+
+    #[DataProvider('completions')]
+    public function test_goal_is_completed_once_with_the_row_locked(string $component, string $parameter): void
+    {
+        $goal = $this->createGoal();
+        $page = Livewire::actingAs($goal->user)->test($component, $component === Show::class ? ['uuid' => $goal->uuid] : []);
+        $arguments = $parameter === '' ? [] : [$goal->{$parameter}];
+        DB::enableQueryLog();
+
+        $page->call('completeGoal', ...$arguments)->assertDispatched('toast', type: 'success');
+
+        // O sqlite não tem trava de linha e tira o "for update"; a prova vale no MySQL (telas.yml).
+        if (DB::getDriverName() === 'mysql') {
+            $locks = array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $query): bool => str_contains($query, 'from `goals`') && str_ends_with($query, 'for update'));
+            $this->assertCount(1, $locks);
+        }
+
+        $page->call('completeGoal', ...$arguments)->assertDispatched('toast', message: 'Esta meta já foi concluída!', type: 'error');
+        $this->assertSame('completed', $goal->fresh()->status);
+        $this->assertSame(500, $goal->user->current_xp);
+        $this->assertDatabaseCount('social_posts', 1);
+        $this->assertSame(1, DB::transactionLevel());
+    }
+
+    public static function completions(): array
+    {
+        return ['painel' => [Dashboard::class, 'id'], 'detalhe' => [Show::class, '']];
     }
 
     public function test_reminder_ignores_archived_and_completed_goals(): void

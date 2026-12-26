@@ -131,6 +131,7 @@ class Dashboard extends Component
             /** @var Goal $goal */
             $goal = Goal::query()
                 ->where('user_id', Auth::id())
+                ->lockForUpdate()
                 ->findOrFail($goalId);
 
             if ($goal->is_streak_enabled) {
