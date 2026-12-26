@@ -112,7 +112,7 @@
                                 </div>
                                 <p class="text-xs text-gray-500">
                                     {{ $activity['user_name'] }} •
-                                    {{ $activity['type'] === 'unauthorized_access' ? $activity['details']['url'] ?? 'N/A' : $activity['details']['email'] ?? 'N/A' }}
+                                    {{ $activity['type'] === 'unauthorized_access' ? $activity['details']['url'] ?? 'N/A' : $activity['details']['credentials']['email'] ?? ($activity['details']['email'] ?? 'N/A') }}
                                 </p>
                             </div>
                         </div>

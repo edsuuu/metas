@@ -16,7 +16,7 @@ class Dashboard extends Component
             'total_users' => User::query()->count(),
             'total_supports' => User::role(['Administrador', 'Suporte'])->count(),
             'pending_tickets' => SupportTicket::query()->where('status', 'pending')->count(),
-            'active_tickets' => SupportTicket::query()->where('status', 'open')->count(),
+            'active_tickets' => SupportTicket::query()->where('status', 'in_progress')->count(),
         ];
 
         $recentActivity = SecurityEvent::query()
