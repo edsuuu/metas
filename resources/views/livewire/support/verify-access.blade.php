@@ -16,12 +16,15 @@
                      <input 
                         class="w-full h-16 text-center text-3xl font-black tracking-[0.5em] rounded-2xl bg-gray-50 border-2 border-[#dbe6e1] focus:border-primary focus:ring-0 transition-all outline-none" 
                         placeholder="000000" 
+                        aria-label="Código de 6 dígitos"
+                        inputmode="numeric"
+                        autocomplete="one-time-code"
                         maxlength="6"
                         type="text"
                         wire:model="code"
                         x-data x-mask="999999"
                     />
-                    @error('code') <p class="text-red-500 text-sm mt-2">{{ $message }}</p> @enderror
+                    @error('code') <p role="alert" class="text-red-700 text-sm mt-2">{{ $message }}</p> @enderror
                 </div>
 
                 <button 

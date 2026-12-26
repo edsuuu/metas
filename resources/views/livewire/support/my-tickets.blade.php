@@ -22,7 +22,8 @@
                                     class="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 material-symbols-outlined text-xl group-focus-within:text-primary transition-colors">mail</span>
                                 <input
                                     class="w-full pl-14 pr-6 h-14 rounded-full bg-white border-2 border-[#dbe6e1] focus:border-primary focus:ring-0 text-base shadow-xl shadow-primary/5 transition-all outline-none"
-                                    placeholder="seu@email.com" required type="email" wire:model="email" />
+                                    placeholder="seu@email.com" required type="email" autocomplete="email" aria-label="E-mail"
+                                    wire:model="requestedEmail" />
                             </div>
                             <button
                                 class="px-8 h-14 rounded-full bg-primary text-[#111815] text-sm font-bold shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-transform whitespace-nowrap disabled:opacity-50"
@@ -31,8 +32,8 @@
                                 <span wire:loading>Enviando...</span>
                             </button>
                         </form>
-                        @error('email')
-                            <p class="text-red-500 text-sm mt-2">{{ $message }}</p>
+                        @error('requestedEmail')
+                            <p role="alert" class="text-red-700 text-sm mt-2">{{ $message }}</p>
                         @enderror
                     </div>
                 @endif
