@@ -264,6 +264,52 @@ test.describe('interação', () => {
         await expect(post.getByText('Parabéns pela subida!')).toBeVisible();
     });
 
+    test('digitar post e comentário não chama o servidor e libera o botão', async ({ page }) => {
+        const comment = page.locator('article', { hasText: 'Primeira trilha' }).getByRole('textbox', { name: 'Comentário' });
+        const send = page.locator('article', { hasText: 'Primeira trilha' }).getByRole('button', { name: 'Enviar comentário' });
+        const publish = page.getByRole('button', { name: 'Postar' });
+
+        await page.goto('/social/feed', { waitUntil: 'networkidle' });
+        await expect(publish).toBeDisabled();
+        await expect(send).toBeDisabled();
+
+        let updates = 0;
+        page.on('request', (request) => {
+            if (request.url().endsWith('/livewire/update')) updates++;
+        });
+        await page.getByRole('textbox', { name: 'Texto da postagem' }).pressSequentially('Subi mais um trecho.');
+        await comment.pressSequentially('Muito bom!');
+        await expect(publish).toBeEnabled();
+        await expect(send).toBeEnabled();
+        await page.waitForTimeout(500);
+        expect(updates).toBe(0);
+
+        await publish.click();
+        await expect(page.getByText('Postagem publicada!')).toBeVisible();
+        await expect(page.locator('article', { hasText: 'Subi mais um trecho.' })).toBeVisible();
+        await expect(publish).toBeDisabled();
+        expect(consoleErrors).toEqual([]);
+    });
+
+    test('perfil carrega mais posts ao rolar', async ({ page }) => {
+        await page.setViewportSize({ width: 375, height: 740 });
+        await page.goto('/social/perfil/davi_sugestao');
+        await expect(page.locator('article')).toHaveCount(10);
+        await page.locator('article').last().scrollIntoViewIfNeeded();
+        await expect(page.locator('article')).toHaveCount(12);
+        await expect(page.getByText('Dia 12 de treino para a serra.')).toBeAttached();
+    });
+
+    test('suporte mostra o protocolo depois do envio', async ({ page, browserName }) => {
+        await page.goto('/suporte');
+        await page.locator('#name').fill('Ana Exemplo');
+        await page.locator('#email').fill('ana_exemplo@example.test');
+        await page.locator('#message').fill('Não encontrei onde mudar o prazo da meta.');
+        await page.getByRole('button', { name: 'Enviar Mensagem' }).click();
+        await expect(page.locator('strong', { hasText: /^EV-[a-z0-9]{8}-\d+$/ })).toBeVisible();
+        await page.screenshot({ path: `fotos/${browserName}/suporte-enviado.png`, fullPage: true });
+    });
+
     test('Sair funciona na tela de confirmar senha', async ({ page }) => {
         await page.goto('/confirmar-senha');
         await page.locator('form').getByRole('button', { name: 'Sair' }).click();

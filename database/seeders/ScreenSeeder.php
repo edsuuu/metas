@@ -40,7 +40,12 @@ final class ScreenSeeder extends Seeder
         $this->createGoals($climber);
         $this->createSocial($climber, $friend, $requester);
         $this->createTicket($climber, $admin);
-        SocialPost::create(['user_id' => $stranger->id, 'content' => 'Começando a treinar para a serra.']);
+        // Mais que uma página do perfil (10), para provar a rolagem.
+        for ($day = 12; $day >= 1; $day--) {
+            SocialPost::create(['user_id' => $stranger->id, 'content' => "Dia {$day} de treino para a serra."])
+                ->forceFill(['created_at' => now()->subDays($day)])
+                ->save();
+        }
     }
 
     private function createUser(string $name, string $nickname): User
