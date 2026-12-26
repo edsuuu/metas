@@ -347,6 +347,8 @@ test.describe('interação', () => {
         await openPostMenu(page, 'Primeira trilha');
         await page.getByRole('button', { name: 'Denunciar Postagem' }).click();
         await expect(title).toBeVisible();
+        // O modal entra com transição de opacidade; sem esperar, a foto do WebKit sai sem ele.
+        await expect(page.getByRole('dialog').filter({ has: title })).toHaveCSS('opacity', '1');
         await page.screenshot({ path: `fotos/${browserName}/denunciar.png`, animations: 'disabled' });
         await page.getByRole('button', { name: 'Cancelar' }).click();
         await expect(title).toBeHidden();
