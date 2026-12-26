@@ -1,50 +1,35 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
-@include('layouts._head', ['title' => config('app.name', 'Laravel') . ' - Admin'])
+@include('layouts._head')
 
-<body class="bg-gray-50 text-[#111815] font-sans antialiased min-h-screen" x-data="{ sidebarOpen: false }">
-    {{-- Mobile Overlay --}}
-    <div x-show="sidebarOpen" x-on:click="sidebarOpen = false"
-        class="fixed inset-0 z-40 bg-gray-600 bg-opacity-75 lg:hidden transition-opacity"
-        x-transition:enter="transition-opacity ease-linear duration-300" x-transition:enter-start="opacity-0"
-        x-transition:enter-end="opacity-100" x-transition:leave="transition-opacity ease-linear duration-300"
-        x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
-    </div>
+<body class="min-h-dvh bg-paper font-sans text-base text-ink antialiased" x-data="{ sidebarOpen: false }"
+    x-on:keydown.escape.window="sidebarOpen = false">
+    <a href="#conteudo" class="btn btn-dark sr-only z-[120] focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:px-5 focus:py-2">Pular para o conteúdo</a>
+    <div x-show="sidebarOpen" x-on:click="sidebarOpen = false" x-transition.opacity.duration.150ms
+        class="fixed inset-0 z-40 bg-ink/60 lg:hidden" style="display: none;"></div>
 
     <x-admin-sidebar />
 
-    <div class="lg:ml-64 flex flex-col h-screen overflow-hidden">
-        {{-- Mobile Header --}}
-        <header
-            class="lg:hidden flex items-center justify-between p-4 bg-white border-b border-[#dbe6e1] sticky top-0 z-30">
-            <div class="flex items-center gap-3">
-                <div class="size-8 text-primary">
-                    <svg fill="currentColor" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M24 4H42V17.3333V30.6667H24V44H6V30.6667V17.3333H24V4Z"></path>
-                    </svg>
-                </div>
-                <span class="text-xl font-bold tracking-tight">Admin</span>
-            </div>
-            <button x-on:click="sidebarOpen = true" class="p-2 text-gray-600">
-                <span class="material-symbols-outlined">menu</span>
+    <div class="lg:ml-64">
+        <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-surface px-4 lg:hidden">
+            <span class="flex items-center gap-2 text-xl font-extrabold tracking-tight">
+                <img src="{{ asset('favicon.svg') }}" alt="" class="size-8">
+                Admin
+            </span>
+            <button type="button" x-on:click="sidebarOpen = true" :aria-expanded="sidebarOpen" aria-expanded="false"
+                aria-controls="admin-menu" aria-label="Abrir menu" class="btn btn-quiet btn-icon">
+                <span class="icon" aria-hidden="true">menu</span>
             </button>
         </header>
 
-        <main class="p-4 md:p-8 flex-1 w-full max-w-full overflow-y-auto custom-scrollbar">
-            @if (isset($header))
-                <header class="mb-8">
-                    {{ $header }}
-                </header>
-            @endif
-
+        <main id="conteudo" tabindex="-1" class="mx-auto max-w-[90rem] px-4 py-6 outline-none md:px-8 md:py-10">
             {{ $slot }}
         </main>
     </div>
 
     <x-toast />
     @livewireScripts
-    @stack('scripts')
 </body>
 
 </html>

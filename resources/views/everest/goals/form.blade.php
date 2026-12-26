@@ -1,9 +1,4 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ request()->route('uuid') ? __('Editar Meta') : __('Nova Meta') }}
-        </h2>
-    </x-slot>
-
+    <x-slot:title>{{ request()->route('uuid') ? 'Editar meta' : 'Nova meta' }}</x-slot:title>
     <livewire:goals.create-edit :uuid="request()->route('uuid')" />
 </x-app-layout>

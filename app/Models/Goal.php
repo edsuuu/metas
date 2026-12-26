@@ -112,35 +112,49 @@ class Goal extends Model implements Auditable
     {
         return [
             'saude' => [
+                'label' => 'Saúde',
                 'icon' => 'fitness_center',
-                'color' => 'text-green-500',
-                'bg' => 'bg-green-100',
-                'bar' => 'bg-green-500',
+                'color' => 'text-primary-ink',
+                'bg' => 'bg-primary-soft',
+                'bar' => 'bg-primary-ink',
             ],
             'financeiro' => [
+                'label' => 'Financeiro',
                 'icon' => 'payments',
-                'color' => 'text-blue-500',
-                'bg' => 'bg-blue-100',
-                'bar' => 'bg-blue-500',
+                'color' => 'text-blue-700',
+                'bg' => 'bg-blue-50',
+                'bar' => 'bg-blue-700',
             ],
             'carreira' => [
+                'label' => 'Carreira',
                 'icon' => 'rocket_launch',
-                'color' => 'text-purple-500',
-                'bg' => 'bg-purple-100',
-                'bar' => 'bg-purple-500',
+                'color' => 'text-purple-700',
+                'bg' => 'bg-purple-50',
+                'bar' => 'bg-purple-700',
             ],
             'pessoal' => [
+                'label' => 'Pessoal',
                 'icon' => 'psychology',
-                'color' => 'text-orange-500',
-                'bg' => 'bg-orange-100',
-                'bar' => 'bg-orange-500',
+                'color' => 'text-pink-700',
+                'bg' => 'bg-pink-50',
+                'bar' => 'bg-pink-700',
             ],
         ][$this->category] ?? [
+            'label' => ucfirst((string) $this->category),
             'icon' => 'flag',
-            'color' => 'text-primary',
-            'bg' => 'bg-primary/10',
-            'bar' => 'bg-primary',
+            'color' => 'text-primary-ink',
+            'bg' => 'bg-primary-soft',
+            'bar' => 'bg-primary-ink',
         ];
+    }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return match ($this->status) {
+            'completed' => 'Concluída',
+            'archived' => 'Desativada',
+            default => 'Ativa',
+        };
     }
 
     public function getProgressAttribute(): int

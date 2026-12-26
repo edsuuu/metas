@@ -1,3 +1,4 @@
-<x-guest-layout>
+<x-auth-layout>
+    <x-slot:title>Confirmar senha</x-slot:title>
     <livewire:auth.confirm-password />
-</x-guest-layout>
+</x-auth-layout>

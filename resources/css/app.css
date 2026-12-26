@@ -1,119 +1,286 @@
 @import "tailwindcss";
 
+@theme {
+    --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-ink: #0f1a15;
+    --color-paper: #f4f6f3;
+    --color-surface: #ffffff;
+    --color-line: #d5dfd9;
+    --color-muted: #55635c;
+    /* Só preenchimento, com texto ink em cima. Verde de texto e link é o primary-ink. */
+    --color-primary: #13ec92;
+    --color-primary-ink: #047a4a;
+    --color-primary-soft: #e3f7ec;
+    --color-streak: #c2410c;
+    --color-streak-soft: #fff1e8;
+    --color-danger: #b91c1c;
+    --color-danger-soft: #fdecec;
+    --color-highlight: #ffd93d;
+
+    --radius-xl: 0.75rem;
+    --default-transition-duration: 150ms;
+}
+
 @layer base {
     /* Palavra comprida (post, nome, fonte reserva) quebra em vez de alargar a página. */
     body {
         overflow-wrap: break-word;
     }
 
-    button,
+    button:not(:disabled),
     select,
-    [role="button"],
-    a[href],
     summary,
-    [type="submit"] {
+    label[for] {
         cursor: pointer;
+    }
 
-        &:focus {
-            outline: none !important;
-        }
+    :focus-visible,
+    label:has(> input.sr-only:focus-visible) {
+        outline: 2px solid var(--color-ink);
+        outline-offset: 2px;
+    }
 
-        &:focus-visible {
-            outline: none !important;
-            @apply ring-2 ring-primary ring-offset-2;
+    .on-ink :focus-visible {
+        outline-color: var(--color-primary);
+    }
+
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
+    }
+}
+
+@utility shell {
+    width: 100%;
+    max-width: 90rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+
+    @media (width >= 48rem) {
+        padding-inline: 2rem;
+    }
+
+    @media (width >= 64rem) {
+        padding-inline: 3rem;
+    }
+}
+
+@layer components {
+    .icon {
+        display: inline-block;
+        flex-shrink: 0;
+        width: 1em;
+        height: 1em;
+        overflow: hidden;
+        font-family: 'Material Symbols Outlined';
+        font-size: 1.5rem;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 1;
+        letter-spacing: normal;
+        text-transform: none;
+        white-space: nowrap;
+        direction: ltr;
+        user-select: none;
+    }
+
+    .icon-fill {
+        font-variation-settings: 'FILL' 1;
+    }
+
+    .page-title {
+        @apply text-[1.75rem] leading-tight font-extrabold tracking-tight lg:text-[2.5rem];
+    }
+
+    .section-title {
+        @apply text-xl leading-snug font-extrabold tracking-tight;
+    }
+
+    .card {
+        @apply rounded-xl border border-line bg-surface;
+    }
+
+    .btn {
+        @apply relative inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-transparent px-5 py-2 text-center text-base leading-tight font-bold transition-colors;
+
+        &:disabled {
+            @apply cursor-not-allowed border-line bg-line text-muted;
         }
     }
 
-    input:focus,
-    textarea:focus,
-    select:focus {
-        outline: none !important;
+    .btn-primary {
+        @apply bg-primary text-ink hover:bg-[#0fd583];
+    }
+
+    .btn-dark {
+        @apply bg-ink text-white hover:bg-[#2b3a32];
+    }
+
+    .btn-secondary {
+        @apply border-[#7d8b83] bg-surface text-ink hover:bg-paper;
+    }
+
+    .btn-streak {
+        @apply bg-streak text-white hover:bg-[#9a3412];
+    }
+
+    .btn-danger {
+        @apply bg-danger text-white hover:bg-[#991b1b];
+    }
+
+    .btn-quiet {
+        @apply px-3 text-muted hover:bg-line/50 hover:text-ink;
+    }
+
+    .btn-icon {
+        @apply size-11 shrink-0 px-0;
+    }
+
+    /* .link fica no meio do texto; .link-block fica sozinho na linha e tem altura de toque. */
+    .link,
+    .link-block {
+        @apply font-bold text-primary-ink underline decoration-1 underline-offset-4 hover:text-ink;
+    }
+
+    .link-block {
+        @apply inline-flex min-h-11 min-w-11 items-center gap-2;
+    }
+
+    .field {
+        @apply block min-h-12 w-full rounded-xl border border-[#7d8b83] bg-surface px-4 py-2.5 text-base text-ink placeholder:text-muted;
+
+        &:hover:not(:disabled) {
+            @apply border-ink;
+        }
+
+        &:disabled {
+            @apply cursor-not-allowed border-line bg-paper text-muted;
+        }
+
+        &[aria-invalid='true'] {
+            @apply border-danger bg-danger-soft;
+        }
+    }
+
+    select.field {
+        appearance: none;
+        padding-right: 2.75rem;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f1a15' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-position: right 0.875rem center;
+        background-repeat: no-repeat;
+        background-size: 1.25rem;
+    }
+
+    .field-error {
+        @apply mt-2 text-sm font-bold text-danger;
+    }
+
+    .tag {
+        @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap;
+    }
+
+    .nav-link {
+        @apply inline-flex min-h-11 items-center border-b-2 border-transparent px-1 text-base font-bold text-muted transition-colors hover:text-ink;
+
+        &[aria-current='page'] {
+            @apply border-ink text-ink;
+        }
+    }
+
+    .menu-item {
+        @apply flex min-h-11 w-full items-center gap-3 px-4 py-2 text-left text-base font-bold transition-colors hover:bg-paper;
+    }
+
+    .task-check {
+        @apply flex min-h-11 w-full items-center gap-3 rounded-xl px-2 py-2 text-left text-base transition-colors hover:bg-paper;
+
+        .icon {
+            @apply size-6 rounded-md border-2 border-[#7d8b83] bg-surface text-xl leading-5 text-transparent transition-colors;
+        }
+
+        &[aria-checked='true'] {
+            @apply text-muted line-through;
+
+            .icon {
+                @apply border-primary-ink bg-primary-ink text-white;
+            }
+        }
+    }
+
+    /* Progresso como altitude: o preenchimento sobe o perfil da montanha até o cume. */
+    .altitude {
+        height: 3rem;
+        background: var(--color-line);
+        clip-path: polygon(0 84%, 8% 72%, 14% 77%, 25% 53%, 32% 61%, 45% 35%, 52% 45%, 64% 22%, 71% 31%, 90% 0, 100% 20%, 100% 100%, 0 100%);
+
+        > div {
+            height: 100%;
+            transition: width 200ms;
+        }
+    }
+
+    /* Curvas de nível. A cor vem do texto do elemento; o conteúdo fica por cima. */
+    .contours {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: var(--contour-color, var(--color-line));
+            mask: url('../images/contours.svg') center / cover no-repeat;
+        }
+
+        &.on-ink {
+            --contour-color: rgb(255 255 255 / 0.14);
+        }
+    }
+
+    .prose-legal {
+        @apply max-w-[70ch] text-[1.0625rem] leading-relaxed;
+
+        section {
+            @apply scroll-mt-28 border-t border-line pt-8 not-first:mt-12;
+        }
+
+        h2 {
+            @apply mb-4 text-2xl font-extrabold tracking-tight;
+        }
+
+        h3 {
+            @apply mt-6 mb-2 text-lg font-bold;
+        }
+
+        p,
+        ul,
+        table {
+            @apply mb-4;
+        }
+
+        ul {
+            @apply list-disc space-y-2 pl-5;
+        }
+
+        th,
+        td {
+            @apply border-b border-line py-3 pr-4 text-left align-top;
+        }
     }
 }
 
-@theme {
-    /*--font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',*/
-    /*    'Segoe UI Symbol', 'Noto Color Emoji'; */
-    --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-
-    --color-primary: #13ec92;
-    --color-secondary: #ff6b6b;
-    --color-accent: #ffd93d;
-    --color-background-light: #f6f8f7;
-    --color-background-dark: #10221a;
-
-    --radius: 1rem;
-    --radius-lg: 2rem;
-    --radius-xl: 3rem;
-
-    /* Force light mode by using a class selector strategy, effectively disabling system preference */
-    --animate-ping: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-.material-symbols-outlined {
-    font-family: 'Material Symbols Outlined';
-    font-weight: normal;
-    font-style: normal;
-    font-size: 24px;
-    display: inline-block;
-    line-height: 1;
-    text-transform: none;
-    letter-spacing: normal;
-    word-wrap: normal;
-    white-space: nowrap;
-    direction: ltr;
-    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-}
-
-.streak-fire {
-    filter: drop-shadow(0 0 8px rgba(255, 107, 107, 0.4));
-}
-
-.finance-chart-line {
-    stroke-dasharray: 1000;
-    stroke-dashoffset: 0;
-}
-
-.goal-card:hover {
-    transform: translateY(-2px);
-}
-
-.rank-card:hover {
-    transform: translateY(-2px);
-}
-
-.step-active {
-    @apply text-primary border-primary;
-}
-
-.step-inactive {
-    @apply text-gray-400 border-gray-200;
-}
-
-.toggle-checkbox:checked {
-    @apply right-0 border-primary;
-    right: 0;
-    border-color: #13ec92;
-}
-
-.toggle-checkbox:checked+.toggle-label {
-    @apply bg-primary;
-    background-color: #13ec92;
-}
-
-.custom-scrollbar::-webkit-scrollbar {
-    width: 6px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-    @apply bg-gray-200 rounded-full;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    @apply bg-gray-300;
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

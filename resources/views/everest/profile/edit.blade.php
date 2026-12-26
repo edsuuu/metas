@@ -1,9 +1,4 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Editar Perfil') }}
-        </h2>
-    </x-slot>
-
+    <x-slot:title>Editar perfil</x-slot:title>
     <livewire:profile.edit />
 </x-app-layout>
