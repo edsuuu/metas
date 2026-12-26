@@ -10,7 +10,7 @@
         <p>Para o funcionamento pleno do Everest, dividimos a coleta em quatro categorias. A transparência sobre o que acessamos é fundamental para a confiança entre o usuário e a plataforma.</p>
         <dl class="mb-4 divide-y divide-line border-y border-line">
             @foreach ([
-                ['Dados pessoais', 'Nome completo, endereço de e-mail, foto de perfil e fuso horário.', 'Necessário'],
+                ['Dados pessoais', 'Nome completo, endereço de e-mail, apelido e foto de perfil.', 'Necessário'],
                 ['Dados de metas', 'Títulos de objetivos, prazos, sub-tarefas, anotações de progresso e frequência.', 'Necessário'],
                 ['Dados de uso', 'Endereço IP, tipo de navegador e logs de erro.', 'Opcional*'],
                 ['Dados sociais', 'Interações em metas compartilhadas (comentários e curtidas).', 'Opcional'],
@@ -28,8 +28,7 @@
         <h2>2. Finalidade da coleta</h2>
         <p>O Everest não comercializa seus dados. Cada informação coletada tem um propósito específico voltado para sua produtividade:</p>
         <ul>
-            <li><strong>Personalização:</strong> ajustamos o algoritmo de lembretes baseados no seu fuso horário e histórico de conclusão.</li>
-            <li><strong>Insights:</strong> geramos gráficos de desempenho baseados exclusivamente nos seus dados de metas.</li>
+            <li><strong>Lembretes:</strong> usamos o histórico das suas ofensivas para avisar quando a do dia ainda não foi confirmada.</li>
             <li><strong>Segurança:</strong> utilizamos dados de acesso para identificar tentativas de login suspeitas e proteger sua conta.</li>
             <li><strong>Suporte:</strong> dados técnicos nos ajudam a resolver bugs específicos que você possa encontrar na plataforma.</li>
         </ul>

@@ -12,7 +12,7 @@
     <section id="introducao">
         <h2>1. Introdução</h2>
         <p>Bem-vindo ao Everest. Ao utilizar nossa plataforma de gestão de metas pessoais, você concorda em cumprir estes termos. O Everest foi projetado para ajudá-lo a alcançar seu potencial máximo, respeitando sua privacidade e garantindo a segurança de sua jornada.</p>
-        <p>Estes termos regem o uso do nosso site, aplicativos móveis e serviços relacionados. Se você não concordar com qualquer parte destes termos, recomendamos não utilizar os nossos serviços.</p>
+        <p>Estes termos regem o uso do nosso site e serviços relacionados. Se você não concordar com qualquer parte destes termos, recomendamos não utilizar os nossos serviços.</p>
         <a href="{{ route('legal.terms.intro') }}" class="link-block">Ver introdução detalhada</a>
     </section>
 
